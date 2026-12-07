@@ -1,0 +1,3677 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Oath Chronicle" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="apple-touch-icon.png" />
+  <title>Oath: New Foundations — Chronicle Book</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    // Tailwind-Konfiguration für Schriften und das Pergament- & Tinten-Farbsystem
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Cinzel', 'Georgia', 'serif'],
+            serif: ['Crimson Pro', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            parchment: {
+              50: '#fdfaf3',
+              100: '#faf4e6',
+              200: '#f3e8d2',
+              300: '#e6d5b5',
+              400: '#d1ba92',
+            },
+            ink: {
+              950: '#140f0a',
+              900: '#1f1811',
+              800: '#30251b',
+              700: '#4a3a2b',
+              600: '#695440',
+              500: '#877059',
+            },
+            crimsonseal: {
+              700: '#991b1b',
+              600: '#b91c1c',
+              100: '#fee2e2',
+            },
+            forestseal: {
+              700: '#166534',
+              600: '#15803d',
+              100: '#dcfce7',
+            },
+            goldleaf: {
+              700: '#92640c',
+              600: '#b47d12',
+              100: '#fef3c7',
+            },
+            bluefound: {
+              700: '#1d4ed8',
+              600: '#2563eb',
+              100: '#dbeafe',
+            },
+            redfound: {
+              700: '#b91c1c',
+              600: '#dc2626',
+              100: '#fee2e2',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-parchment: #f3e8d2;
+      --bg-card: #faf4e6;
+      --bg-subtle: #fdfaf3;
+      --border-parchment: #d1ba92;
+      --text-ink: #1f1811;
+      --suit-discord: #18181b;
+      --suit-nomad: #0d9488;
+      --suit-order: #2563eb;
+      --suit-hearth: #ea580c;
+      --suit-arcane: #9333ea;
+      --suit-beast: #dc2626;
+    }
+
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-parchment);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(180, 125, 18, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 88% 15%, rgba(153, 27, 27, 0.06) 0%, transparent 45%),
+        linear-gradient(180deg, #faf4e6 0%, #f3e8d2 100%);
+      color: var(--text-ink);
+    }
+
+    .book-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-parchment);
+      box-shadow: 0 4px 16px rgba(31, 24, 17, 0.06);
+    }
+
+    .subtle-card {
+      background-color: var(--bg-subtle);
+      border: 1px solid #e6d5b5;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f3e8d2;
+      border-radius: 9999px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #c7ad82;
+      border-radius: 9999px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #ab8f61;
+    }
+  </style>
+</head>
+<body class="font-sans text-ink-900 antialiased selection:bg-goldleaf-100 selection:text-ink-900">
+
+  <!-- Toast-Benachrichtigungen -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-3 sm:px-0 pointer-events-none"></div>
+
+  <!-- Verstecktes Datei-Input für den JSON-Import -->
+  <input type="file" id="json-import-file" accept="application/json,.json" class="hidden" />
+
+  <!-- KOPFZEILE -->
+  <header class="sticky top-0 z-30 bg-parchment-50/95 backdrop-blur border-b border-parchment-400 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" data-action="go-home"
+          class="w-10 h-10 rounded-xl bg-ink-900 text-amber-300 flex items-center justify-center font-display font-extrabold text-lg shadow-sm shrink-0 hover:bg-ink-800 transition cursor-pointer"
+          title="Zur Startseite wechseln">
+          O
+        </button>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="font-display text-base sm:text-xl font-bold tracking-tight text-ink-900">
+              Oath: New Foundations — Chronicle Book
+            </h1>
+            <span id="header-chronicle-badge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-semibold bg-goldleaf-100 text-goldleaf-700 border border-goldleaf-600/30">
+              Chroniken der Silbernen Mark
+            </span>
+          </div>
+          <div id="header-meta-row" class="hidden flex-wrap items-center gap-2 mt-1 text-xs text-ink-600">
+            <span id="header-era-label" class="font-semibold text-ink-800">Ära I</span>
+            <span>•</span>
+            <span class="inline-flex items-center gap-1">
+              Chronicle-Code:
+              <button type="button" data-action="copy-code" id="header-code-btn"
+                class="font-mono font-bold text-ink-900 bg-parchment-200 hover:bg-parchment-300 border border-parchment-400 px-2 py-0.5 rounded transition cursor-pointer"
+                title="Chronicle-Code kopieren">
+                SLV842
+              </button>
+            </span>
+            <span>•</span>
+            <span id="storage-mode-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-forestseal-100 text-forestseal-700 border border-forestseal-700/20">
+              <span class="w-1.5 h-1.5 rounded-full bg-forestseal-600"></span>
+              Speicher bereit
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hauptnavigation -->
+      <nav aria-label="Chronik Navigation" class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button type="button" data-action="go-home" id="nav-home-btn"
+          class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-parchment-200 text-ink-900 hover:bg-parchment-300 border border-parchment-400 transition cursor-pointer">
+          Startseite
+        </button>
+        <button type="button" data-action="go-chronicle" id="nav-chronicle-btn"
+          class="hidden px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-ink-900 text-parchment-50 hover:bg-ink-800 transition cursor-pointer">
+          Chronik-Buch
+        </button>
+        <button type="button" data-action="open-game-modal" data-game-id="" id="nav-new-game-btn"
+          class="hidden px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-crimsonseal-600 text-white hover:bg-crimsonseal-700 transition cursor-pointer">
+          + Neue Partie eintragen
+        </button>
+        <button type="button" data-action="open-share-modal" data-mode="all"
+          class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-parchment-200 text-ink-900 hover:bg-parchment-300 border border-parchment-400 transition cursor-pointer">
+          Teilen / Code
+        </button>
+        <button type="button" data-action="trigger-import"
+          class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-parchment-200 text-ink-900 hover:bg-parchment-300 border border-parchment-400 transition cursor-pointer">
+          JSON Import
+        </button>
+        <button type="button" data-action="export-json" id="nav-export-btn"
+          class="hidden px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-parchment-200 text-ink-900 hover:bg-parchment-300 border border-parchment-400 transition cursor-pointer">
+          JSON Export
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HAUPTINHALT -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-8">
+
+    <!-- ===================================================================== -->
+    <!-- ANSICHT 1: STARTSEITE & CHRONIK-VERWALTUNG                            -->
+    <!-- ===================================================================== -->
+    <section id="landing-view" class="space-y-6">
+      <div class="book-card rounded-2xl p-6 sm:p-8 lg:p-10 space-y-6">
+        <div class="max-w-3xl space-y-3">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-goldleaf-100 text-goldleaf-700 border border-goldleaf-600/30">
+            Digitales Kampagnen- &amp; Ära-Archiv
+          </span>
+          <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-ink-900 leading-tight">
+            Bewahre Eide, Vermächtnisse &amp; die Six Foundations über Generationen hinweg
+          </h2>
+          <p class="font-serif text-base sm:text-lg text-ink-700 leading-relaxed">
+            Dokumentiere jede Sitzung von <strong>Oath: New Foundations</strong> in strukturierter Template-Form, verfolge die <strong>Total Lineage Points</strong> und aktiven <strong>Legacy-Fähigkeiten</strong> deiner Mitspieler, überwache die Entwicklung der Suits im <strong>World Deck</strong> wahlweise als Tabelle oder Linienplot und teile eure Chronik per 6-stelligem Code oder JSON-Datei.
+          </p>
+        </div>
+
+        <!-- Einstiegskarten -->
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 pt-2">
+          <div class="subtle-card rounded-xl p-5 flex flex-col justify-between gap-4 border-2 border-goldleaf-600/40">
+            <div class="space-y-1.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-goldleaf-700">Direkt loslegen</span>
+              <h3 class="font-display text-base font-bold text-ink-900">Interaktive Beispiel-Chronik</h3>
+              <p class="font-serif text-sm text-ink-700">
+                Öffne <em>„Chroniken der Silbernen Mark“</em> mit 3 vorausgefüllten Partien, aktiven Legacies und Foundations-Verlauf.
+              </p>
+            </div>
+            <button type="button" data-action="open-demo"
+              class="w-full px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-goldleaf-600 hover:bg-goldleaf-700 text-white transition cursor-pointer shadow-sm">
+              Interaktive Beispiel-Chronik öffnen
+            </button>
+          </div>
+
+          <div class="subtle-card rounded-xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-1.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-crimsonseal-700">Eigene Gruppe</span>
+              <h3 class="font-display text-base font-bold text-ink-900">Neue Chronik anlegen</h3>
+              <p class="font-serif text-sm text-ink-700">
+                Erstelle ein frisches Chronik-Buch mit eigenem Titel, Wappenfarben deiner Mitspieler und individuellem 6-stelligem Code.
+              </p>
+            </div>
+            <button type="button" data-action="open-share-modal" data-mode="create"
+              class="w-full px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-ink-900 hover:bg-ink-800 text-parchment-50 transition cursor-pointer">
+              Neue Chronik anlegen
+            </button>
+          </div>
+
+          <div class="subtle-card rounded-xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-1.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-bluefound-700">Mitspieler-Zugang</span>
+              <h3 class="font-display text-base font-bold text-ink-900">Per Code beitreten</h3>
+              <p class="font-serif text-sm text-ink-700">
+                Gib einen 6-stelligen Chronicle-Code ein, um eine gespeicherte oder geteilte Chronik direkt aufzurufen.
+              </p>
+            </div>
+            <button type="button" data-action="open-share-modal" data-mode="join"
+              class="w-full px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-parchment-200 hover:bg-parchment-300 text-ink-900 border border-parchment-400 transition cursor-pointer">
+              Per Code beitreten
+            </button>
+          </div>
+
+          <div class="subtle-card rounded-xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-1.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-forestseal-700">Backup &amp; Austausch</span>
+              <h3 class="font-display text-base font-bold text-ink-900">JSON Import / Export</h3>
+              <p class="font-serif text-sm text-ink-700">
+                Lade eine exportierte Chronik-Datei vom Rechner oder sichere den aktuellen Stand jederzeit lokal als JSON.
+              </p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" data-action="trigger-import"
+                class="flex-1 px-3 py-2.5 rounded-lg text-xs font-semibold bg-parchment-200 hover:bg-parchment-300 text-ink-900 border border-parchment-400 transition cursor-pointer">
+                JSON Importieren
+              </button>
+              <button type="button" data-action="export-json"
+                class="flex-1 px-3 py-2.5 rounded-lg text-xs font-semibold bg-parchment-200 hover:bg-parchment-300 text-ink-900 border border-parchment-400 transition cursor-pointer">
+                Exportieren
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gespeicherte Chroniken in der aktuellen Sitzung -->
+        <div id="saved-chronicles-box" class="pt-4 border-t border-parchment-300 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-display text-sm font-bold uppercase tracking-wider text-ink-800">
+              Verfügbare Chroniken in dieser Sitzung
+            </h3>
+            <span class="text-xs text-ink-600">Klicke auf eine Chronik zum Öffnen</span>
+          </div>
+          <div id="saved-chronicles-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ANSICHT 2: CHRONIK-BUCH (OVERALL ERA CHRONICLE + PARTIEN LOG)         -->
+    <!-- ===================================================================== -->
+    <section id="chronicle-view" class="hidden space-y-6">
+
+      <!-- Kopfbereich & Ära-Steuerung -->
+      <div class="book-card rounded-2xl p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-goldleaf-700">Overall Era Chronicle</span>
+            <span id="era-subtitle-pill" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-parchment-200 text-ink-800 border border-parchment-400">
+              Ära I: Zeitalter der Silbernen Mark
+            </span>
+          </div>
+          <h2 id="chronicle-main-title" class="font-display text-xl sm:text-2xl font-bold text-ink-900">
+            Chroniken der Silbernen Mark
+          </h2>
+          <p id="chronicle-main-desc" class="font-serif text-sm sm:text-base text-ink-700"></p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <label for="era-selector" class="text-xs font-semibold text-ink-800">Ära-Filter:</label>
+          <select id="era-selector" class="px-3 py-2 rounded-lg bg-white border border-parchment-400 text-xs sm:text-sm font-semibold text-ink-900">
+            <option value="CURRENT">Aktuelle Ära</option>
+          </select>
+          <button type="button" data-action="open-setup-modal"
+            class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-parchment-200 hover:bg-parchment-300 text-ink-900 border border-parchment-400 transition cursor-pointer">
+            Ära Start-Setup
+          </button>
+          <button type="button" data-action="open-new-era-modal"
+            class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-goldleaf-100 hover:bg-amber-200 text-ink-900 border border-goldleaf-600/40 transition cursor-pointer">
+            Neue Ära einläuten
+          </button>
+        </div>
+      </div>
+
+      <!-- ZEILE 1: Total Lineage Points Rangliste & Aktueller World Deck Suit-Bestand -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <section class="lg:col-span-6 book-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-display text-base sm:text-lg font-bold text-ink-900">
+                Total Lineage Points — Rangliste
+              </h3>
+              <p class="text-xs text-ink-600">
+                Summierte Lineage Points, Siege, Teilnahme und aktive Legacies pro Spieler
+              </p>
+            </div>
+            <span id="era-games-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-ink-900 text-parchment-50">
+              0 Partien
+            </span>
+          </div>
+          <div id="leaderboard-container" class="space-y-3"></div>
+        </section>
+
+        <section class="lg:col-span-6 book-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="font-display text-base sm:text-lg font-bold text-ink-900">
+                  World Deck — Aktueller Bestand pro Suit
+                </h3>
+                <p class="text-xs text-ink-600">
+                  Ära-Startbestand + alle positiven und negativen Suit-Änderungen
+                </p>
+              </div>
+              <span id="world-deck-total-pill" class="px-2.5 py-1 rounded-full text-xs font-bold bg-goldleaf-100 text-goldleaf-700 border border-goldleaf-600/30">
+                0 Karten gesamt
+              </span>
+            </div>
+            <div id="world-deck-cards-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+          </div>
+          <p class="text-[11px] text-ink-600 mt-4 pt-3 border-t border-parchment-300">
+            Alle 6 Suits: Discord (Schwarz), Nomad (Türkis), Order (Blau), Hearth (Orange), Arcane (Lilac), Beast (Rot).
+          </p>
+        </section>
+      </div>
+
+      <!-- ZEILE 2: World Deck Evolution (Tabelle oder Linienplot) -->
+      <section class="book-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display text-base sm:text-lg font-bold text-ink-900">
+              World Deck Evolution (Verlauf der Suit-Anzahl)
+            </h3>
+            <p class="text-xs text-ink-600">
+              Lückenlose Entwicklung vom Ära-Startbestand über jede Partie — wahlweise als Tabelle oder Linienplot
+            </p>
+          </div>
+          <div class="inline-flex rounded-xl border border-parchment-400 bg-parchment-200 p-1" role="group" aria-label="Darstellungsform der Suit-Entwicklung">
+            <button type="button" data-action="set-suit-view" data-view-mode="table" id="btn-suit-view-table"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-ink-900 text-parchment-50 shadow-sm">
+              Tabelle
+            </button>
+            <button type="button" data-action="set-suit-view" data-view-mode="chart" id="btn-suit-view-chart"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-ink-800 hover:bg-parchment-300">
+              Linienplot
+            </button>
+          </div>
+        </div>
+
+        <div id="suit-evolution-table-wrapper" class="overflow-x-auto custom-scroll rounded-xl border border-parchment-300 bg-white">
+          <table id="suit-evolution-table" class="w-full text-left border-collapse text-xs sm:text-sm"></table>
+        </div>
+
+        <div id="suit-evolution-chart-wrapper" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-white border border-parchment-300">
+            <div class="flex flex-wrap items-center gap-2" id="suit-chart-legend"></div>
+            <button type="button" data-action="reset-chart-suits"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-parchment-200 hover:bg-parchment-300 text-ink-800 border border-parchment-400 cursor-pointer">
+              Alle anzeigen
+            </button>
+          </div>
+
+          <div class="rounded-xl bg-white border border-parchment-300 p-3 sm:p-4 overflow-x-auto custom-scroll">
+            <div id="suit-evolution-svg-container" class="min-w-[540px] w-full"></div>
+          </div>
+
+          <div id="suit-chart-inspector" class="subtle-card rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"></div>
+        </div>
+      </section>
+
+      <!-- ZEILE 3: Aktive Legacy-Fähigkeiten pro Spieler -->
+      <section class="book-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display text-base sm:text-lg font-bold text-ink-900">
+              Aktive Legacy-Fähigkeiten pro Spieler
+            </h3>
+            <p class="text-xs text-ink-600">
+              Automatisch berechnet aus gewonnenen abzüglich wieder verlorener Legacies in der gewählten Auswahl
+            </p>
+          </div>
+        </div>
+        <div id="active-legacies-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5"></div>
+      </section>
+
+      <!-- ZEILE 4: Die Six Foundations (I–VI) -->
+      <section class="book-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display text-base sm:text-lg font-bold text-ink-900">
+              The Six Foundations (I–VI) — Aktueller Zustand &amp; Effekte
+            </h3>
+            <p class="text-xs text-ink-600">
+              Strikte Zwei-Zustands-Anzeige: <strong>Blue</strong> (Default Side) oder <strong>Red</strong> (Altered Side) inkl. aktivem Regeltext und Chronik-Verlauf
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="foundations-count-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-parchment-200 text-ink-800 border border-parchment-400">
+              6 Blue / 0 Red
+            </span>
+            <button type="button" data-action="open-setup-modal"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-goldleaf-100 hover:bg-amber-200 text-ink-900 border border-goldleaf-600/40 transition cursor-pointer">
+              Ära Start-Setup anpassen
+            </button>
+          </div>
+        </div>
+        <div id="six-foundations-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- ZEILE 5: Partien-Chronik -->
+      <section class="space-y-4 pt-2">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-ink-900">
+              Partien-Einträge (Chronicle Log)
+            </h3>
+            <p class="text-xs sm:text-sm text-ink-600">
+              Jede Partie dokumentiert mit Teilnehmern, Current Oath, Winner, New Oath, Banner Holders, Legacies, Lineage Points, Suit-Deltas, Reichskarte und allen 6 Foundations
+            </p>
+          </div>
+          <button type="button" data-action="open-game-modal" data-game-id=""
+            class="px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-crimsonseal-600 hover:bg-crimsonseal-700 text-white transition cursor-pointer shadow-sm">
+            + Neue Partie eintragen
+          </button>
+        </div>
+
+        <div id="games-list-container" class="space-y-4"></div>
+      </section>
+    </section>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 1: PARTIE ERFASSEN / BEARBEITEN                                   -->
+  <!-- ======================================================================= -->
+  <div id="modal-game" data-modal-backdrop="modal-game" class="fixed inset-0 z-40 hidden items-center justify-center bg-ink-950/60 p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-parchment-50 border border-parchment-400 rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl my-auto">
+      <div class="px-5 py-4 border-b border-parchment-300 flex items-center justify-between gap-3 bg-parchment-100 rounded-t-2xl">
+        <div>
+          <h3 id="game-modal-heading" class="font-display text-base sm:text-lg font-bold text-ink-900">
+            Neue Partie eintragen
+          </h3>
+          <p class="text-xs text-ink-600">Oath: New Foundations — Vollständiges Partien-Template</p>
+        </div>
+        <button type="button" data-action="close-modal" data-modal-id="modal-game"
+          class="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold text-ink-700 hover:bg-parchment-200 cursor-pointer"
+          aria-label="Schließen">
+          ✕
+        </button>
+      </div>
+
+      <form id="form-game-entry" class="p-5 overflow-y-auto custom-scroll space-y-6">
+        <input type="hidden" id="field-game-id" />
+
+        <!-- 1. Basisdaten, Eide & Winner -->
+        <div class="subtle-card rounded-xl p-4 space-y-3">
+          <h4 class="font-display text-xs font-bold uppercase tracking-wider text-goldleaf-700">
+            1. Sitzung, Eide (Current &amp; New Oath) &amp; Sieger
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+              <label for="field-game-number" class="block text-xs font-semibold text-ink-800 mb-1">Partie #</label>
+              <input type="number" id="field-game-number" min="1" required
+                class="w-full px-3 py-2 rounded-lg bg-white border border-parchment-400 text-sm font-semibold" />
+            </div>
+            <div>
+              <label for="field-game-era" class="block text-xs font-semibold text-ink-800 mb-1">Ära</label>
+              <input type="number" id="field-game-era" min="1" required
+                class="w-full px-3 py-2 rounded-lg bg-white border border-parchment-400 text-sm font-semibold" />
+            </div>
+            <div>
+              <label for="field-game-date" class="block text-xs font-semibold text-ink-800 mb-1">Datum</label>
+              <input type="date" id="field-game-date" required
+                class="w-full px-3 py-2 rounded-lg bg-white border border-parchment-400 text-sm" />
+            </div>
+            <div>
+              <label for="field-game-title" class="block text-xs font-semibold text-ink-800 mb-1">Titel der Partie</label>
+              <input type="text" id="field-game-title" placeholder="z. B. Rat der Vier Eide"
+                class="w-full px-3 py-2 rounded-lg bg-white border border-parchment-400 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+            <div>
+              <label for="field-current-oath" class="block text-xs font-semibold text-ink-800 mb-1">Current Oath (Start-Eid)</label>
+              <select id="field-current-oath"
+                class="w-full px-3 py-2 rounded-lg bg-white border border-parchment-400 text-sm font-semibold"></select>
+            </div>
+            <div>
+              <label for="field-new-oath" class="block text-xs font-semibold text-ink-800 mb-1">New Oath (Muss ≠ Current Oath)</label>
+              <select id="field-new-oath"
+                class="w-full px-3 py-2 rounded-lg bg-white border border-parchment-400 text-sm font-semibold"></select>
+            </div>
+            <div>
+              <label for="field-winner-id" class="block text-xs font-semibold text-ink-800 mb-1">Winner</label>
+              <select id="field-winner-id"
+                class="w-full px-3 py-2 rounded-lg bg-white border border-parchment-400 text-sm font-semibold"></select>
+            </div>
+            <div>
+              <label for="field-winner-role" class="block text-xs font-semibold text-ink-800 mb-1">Sieger-Rolle</label>
+              <select id="field-winner-role"
+                class="w-full px-3 py-2 rounded-lg bg-white border border-parchment-400 text-sm font-medium">
+                <option value="Chancellor">Chancellor</option>
+                <option value="Citizen">Citizen</option>
+                <option value="Exile — Usurper">Exile — Usurper</option>
+                <option value="Exile — Vision">Exile — Vision</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="oath-conflict-notice" class="hidden p-2.5 rounded-lg bg-goldleaf-100 border border-goldleaf-600/40 text-xs font-semibold text-goldleaf-700">
+            Hinweis: New Oath muss sich vom Current Oath unterscheiden und wurde automatisch auf einen gültigen anderen Eid umgestellt.
+          </div>
+        </div>
+
+        <!-- 1b. Teilnehmende Spieler dieser Partie -->
+        <div class="subtle-card rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="font-display text-xs font-bold uppercase tracking-wider text-goldleaf-700">
+                Teilnehmende Spieler dieser Partie
+              </h4>
+              <p class="text-xs text-ink-600">
+                Standardmäßig mit den Spielern der letzten Partie vorbelegt — jederzeit erweiterbar oder entfernbar
+              </p>
+            </div>
+            <span id="editor-participants-count" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-parchment-200 text-ink-800 border border-parchment-400">
+              0 Spieler
+            </span>
+          </div>
+
+          <div id="editor-participants-list" class="flex flex-wrap gap-2"></div>
+
+          <div id="editor-known-players-box" class="hidden space-y-1.5 pt-2 border-t border-parchment-300">
+            <span class="block text-[11px] font-semibold text-ink-600">Bekannte Chronik-Spieler hinzufügen:</span>
+            <div id="editor-known-players-list" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="pt-2 border-t border-parchment-300 flex flex-col sm:flex-row gap-2">
+            <input type="text" id="editor-new-player-name" placeholder="Neuen Spieler hinzufügen (Name / Haus)..."
+              class="flex-1 px-3 py-1.5 rounded-lg bg-white border border-parchment-400 text-xs font-semibold" />
+            <select id="editor-new-player-color"
+              class="px-2.5 py-1.5 rounded-lg bg-white border border-parchment-400 text-xs font-semibold"></select>
+            <button type="button" data-action="add-game-participant-new"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-ink-900 hover:bg-ink-800 text-parchment-50 cursor-pointer shrink-0">
+              + Spieler hinzufügen
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Banner Holders & 3. Lineage Points -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="subtle-card rounded-xl p-4 space-y-3">
+            <h4 class="font-display text-xs font-bold uppercase tracking-wider text-goldleaf-700">
+              2. Banner Holders
+            </h4>
+            <div>
+              <label for="field-peoples-favor" class="block text-xs font-semibold text-ink-800 mb-1">
+                The People's Favor
+              </label>
+              <select id="field-peoples-favor" class="w-full px-3 py-2 rounded-lg bg-white border border-parchment-400 text-sm"></select>
+            </div>
+            <div>
+              <label for="field-darkest-secret" class="block text-xs font-semibold text-ink-800 mb-1">
+                The Darkest Secret
+              </label>
+              <select id="field-darkest-secret" class="w-full px-3 py-2 rounded-lg bg-white border border-parchment-400 text-sm"></select>
+            </div>
+            <div>
+              <label for="field-banner-notes" class="block text-xs font-semibold text-ink-800 mb-1">
+                Banner- / Marker-Notiz (optional)
+              </label>
+              <input type="text" id="field-banner-notes" placeholder="z. B. Grand Council / Festival Marker"
+                class="w-full px-3 py-2 rounded-lg bg-white border border-parchment-400 text-sm" />
+            </div>
+          </div>
+
+          <div class="subtle-card rounded-xl p-4 space-y-3">
+            <h4 class="font-display text-xs font-bold uppercase tracking-wider text-goldleaf-700">
+              3. Lineage Points dieser Partie
+            </h4>
+            <p class="text-xs text-ink-600">Verdiente Lineage Points je Spieler in dieser Sitzung</p>
+            <div id="editor-lineage-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+
+        <!-- 4. Won Legacies & Lost Legacies -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="subtle-card rounded-xl p-4 space-y-3">
+            <h4 class="font-display text-xs font-bold uppercase tracking-wider text-forestseal-700">
+              4a. Won Legacies (Neu gewonnen)
+            </h4>
+            <div class="space-y-2 p-2.5 rounded-lg bg-white border border-parchment-300">
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input type="text" id="won-legacy-title-input" placeholder="Name der Legacy-Karte..."
+                  class="flex-1 px-2.5 py-1.5 rounded bg-parchment-50 border border-parchment-400 text-xs font-semibold" />
+                <select id="won-legacy-player-select"
+                  class="px-2.5 py-1.5 rounded bg-parchment-50 border border-parchment-400 text-xs font-semibold"></select>
+              </div>
+              <div class="flex gap-2">
+                <input type="text" id="won-legacy-note-input" placeholder="Fähigkeit / Effekt (optional)..."
+                  class="flex-1 px-2.5 py-1.5 rounded bg-parchment-50 border border-parchment-400 font-serif text-xs" />
+                <button type="button" data-action="add-legacy-chip" data-kind="won"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-forestseal-600 hover:bg-forestseal-700 text-white cursor-pointer shrink-0">
+                  + Hinzufügen
+                </button>
+              </div>
+            </div>
+            <div id="won-legacies-chips" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="subtle-card rounded-xl p-4 space-y-3">
+            <h4 class="font-display text-xs font-bold uppercase tracking-wider text-crimsonseal-700">
+              4b. Lost Legacies (Verloren)
+            </h4>
+            <div class="space-y-2 p-2.5 rounded-lg bg-white border border-parchment-300">
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input type="text" id="lost-legacy-title-input" placeholder="Name der verlorenen Legacy..."
+                  class="flex-1 px-2.5 py-1.5 rounded bg-parchment-50 border border-parchment-400 text-xs font-semibold" />
+                <select id="lost-legacy-player-select"
+                  class="px-2.5 py-1.5 rounded bg-parchment-50 border border-parchment-400 text-xs font-semibold"></select>
+              </div>
+              <div class="flex gap-2">
+                <input type="text" id="lost-legacy-note-input" placeholder="Grund / Notiz (optional)..."
+                  class="flex-1 px-2.5 py-1.5 rounded bg-parchment-50 border border-parchment-400 font-serif text-xs" />
+                <button type="button" data-action="add-legacy-chip" data-kind="lost"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-crimsonseal-600 hover:bg-crimsonseal-700 text-white cursor-pointer shrink-0">
+                  + Hinzufügen
+                </button>
+              </div>
+            </div>
+            <div id="active-legacies-quickpick" class="space-y-1.5"></div>
+            <div id="lost-legacies-chips" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- 5. World Deck Suit-Änderungen -->
+        <div class="subtle-card rounded-xl p-4 space-y-3">
+          <div>
+            <h4 class="font-display text-xs font-bold uppercase tracking-wider text-goldleaf-700">
+              5. World Deck Suit-Änderungen (Delta pro Suit)
+            </h4>
+            <p class="text-xs text-ink-600">
+              Nutze die <strong>− / +</strong> Buttons oder gib negative, neutrale (0) oder positive Zahlen direkt ein.
+            </p>
+          </div>
+          <div id="editor-suits-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- 6. Veränderungen der Reichskarte -->
+        <div class="subtle-card rounded-xl p-4 space-y-3">
+          <h4 class="font-display text-xs font-bold uppercase tracking-wider text-goldleaf-700">
+            6. Veränderungen der Reichskarte (Empire Map)
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div class="sm:col-span-5">
+              <label for="field-map-status" class="block text-xs font-semibold text-ink-800 mb-1">Karten-Veränderung</label>
+              <select id="field-map-status" class="w-full px-3 py-2 rounded-lg bg-white border border-parchment-400 text-sm font-semibold">
+                <option value="KNOWN">Bereits bekannte Gegend</option>
+                <option value="NEW_SITES">Neue Orte entdeckt</option>
+                <option value="MIXED">Bekannt &amp; Neue Orte</option>
+              </select>
+            </div>
+            <div class="sm:col-span-7">
+              <label for="field-map-details" class="block text-xs font-semibold text-ink-800 mb-1">Sites-Notiz &amp; Regionen</label>
+              <input type="text" id="field-map-details" placeholder="z. B. Neue Hinterland-Sites aufgedeckt, Ruinen geplündert..."
+                class="w-full px-3 py-2 rounded-lg bg-white border border-parchment-400 text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. Zustand aller Six Foundations -->
+        <div class="subtle-card rounded-xl p-4 space-y-3">
+          <div>
+            <h4 class="font-display text-xs font-bold uppercase tracking-wider text-goldleaf-700">
+              7. Zustand aller Six Foundations (I–VI) am Ende der Partie
+            </h4>
+            <p class="text-xs text-ink-600">
+              Wähle für jede Foundation strikt zwischen <strong>Blue (Default Side)</strong> und <strong>Red (Altered Side)</strong> und ergänze optional eine Notiz.
+            </p>
+          </div>
+          <div id="editor-foundations-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- 8. Sitzungs-Notizen -->
+        <div class="subtle-card rounded-xl p-4 space-y-2">
+          <label for="field-game-notes" class="block font-display text-xs font-bold uppercase tracking-wider text-goldleaf-700">
+            8. Chronik-Notizen zur Partie
+          </label>
+          <textarea id="field-game-notes" rows="3" placeholder="Besondere Wendepunkte, Bündnisse, Intrigen oder Ereignisse..."
+            class="w-full px-3 py-2 rounded-lg bg-white border border-parchment-400 font-serif text-sm"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-parchment-300">
+          <button type="button" data-action="close-modal" data-modal-id="modal-game"
+            class="px-4 py-2 rounded-lg text-sm font-semibold bg-parchment-200 hover:bg-parchment-300 text-ink-800 cursor-pointer">
+            Abbrechen
+          </button>
+          <button type="submit" id="btn-save-game"
+            class="px-5 py-2 rounded-lg text-sm font-semibold bg-crimsonseal-600 hover:bg-crimsonseal-700 text-white cursor-pointer">
+            Partie speichern
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 2: CHRONIK ANLEGEN / PER CODE BEITRETEN / TEILEN                  -->
+  <!-- ======================================================================= -->
+  <div id="modal-share" data-modal-backdrop="modal-share" class="fixed inset-0 z-40 hidden items-center justify-center bg-ink-950/60 p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-parchment-50 border border-parchment-400 rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl my-auto">
+      <div class="px-5 py-4 border-b border-parchment-300 flex items-center justify-between gap-3 bg-parchment-100 rounded-t-2xl">
+        <div>
+          <h3 class="font-display text-base sm:text-lg font-bold text-ink-900">
+            Chronik-Verwaltung, Code &amp; Teilen
+          </h3>
+          <p class="text-xs text-ink-600">6-stelligen Code teilen, beitreten oder neue Chronik erstellen</p>
+        </div>
+        <button type="button" data-action="close-modal" data-modal-id="modal-share"
+          class="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold text-ink-700 hover:bg-parchment-200 cursor-pointer"
+          aria-label="Schließen">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto custom-scroll space-y-6">
+        <div id="share-current-box" class="subtle-card rounded-xl p-4 space-y-3">
+          <h4 class="font-display text-xs font-bold uppercase tracking-wider text-goldleaf-700">
+            Aktuelle Chronik teilen
+          </h4>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p class="text-xs text-ink-600">6-stelliger Chronicle-Code</p>
+              <p id="modal-share-code-text" class="font-mono text-2xl font-extrabold tracking-widest text-ink-900">SLV842</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-action="copy-code"
+                class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-ink-900 text-parchment-50 hover:bg-ink-800 cursor-pointer">
+                Code kopieren
+              </button>
+              <button type="button" data-action="copy-share-link"
+                class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-parchment-200 hover:bg-parchment-300 text-ink-900 border border-parchment-400 cursor-pointer">
+                Share-Link kopieren
+              </button>
+              <button type="button" data-action="export-json"
+                class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-parchment-200 hover:bg-parchment-300 text-ink-900 border border-parchment-400 cursor-pointer">
+                JSON sichern
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="subtle-card rounded-xl p-4 space-y-3">
+          <h4 class="font-display text-xs font-bold uppercase tracking-wider text-goldleaf-700">
+            Per 6-stelligem Code beitreten
+          </h4>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input type="text" id="input-join-code" maxlength="6" placeholder="z. B. SLV842"
+              class="flex-1 px-3 py-2 rounded-lg bg-white border border-parchment-400 font-mono uppercase text-sm font-bold tracking-wider" />
+            <button type="button" data-action="join-by-code"
+              class="px-4 py-2 rounded-lg text-sm font-semibold bg-crimsonseal-600 hover:bg-crimsonseal-700 text-white cursor-pointer">
+              Chronik laden
+            </button>
+          </div>
+        </div>
+
+        <form id="form-create-chronicle" class="subtle-card rounded-xl p-4 space-y-4">
+          <h4 class="font-display text-xs font-bold uppercase tracking-wider text-goldleaf-700">
+            Neue Chronik anlegen
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="input-new-chronicle-title" class="block text-xs font-semibold text-ink-800 mb-1">Titel der Chronik</label>
+              <input type="text" id="input-new-chronicle-title" required placeholder="z. B. Chronik der Westmark"
+                class="w-full px-3 py-2 rounded-lg bg-white border border-parchment-400 text-sm" />
+            </div>
+            <div>
+              <label for="input-new-chronicle-era" class="block text-xs font-semibold text-ink-800 mb-1">Name der Ära I</label>
+              <input type="text" id="input-new-chronicle-era" required placeholder="z. B. Ära des Aufbruchs"
+                class="w-full px-3 py-2 rounded-lg bg-white border border-parchment-400 text-sm" />
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-semibold text-ink-800">Mitspieler &amp; Wappenfarben</label>
+              <button type="button" data-action="add-new-player-row"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-parchment-200 hover:bg-parchment-300 text-ink-900 border border-parchment-400 cursor-pointer">
+                + Spieler hinzufügen
+              </button>
+            </div>
+            <div id="new-chronicle-players-container" class="space-y-2"></div>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit"
+              class="px-4 py-2 rounded-lg text-sm font-semibold bg-ink-900 hover:bg-ink-800 text-parchment-50 cursor-pointer">
+              Neue Chronik erstellen
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 3: ÄRA START-SETUP (SIX FOUNDATIONS BLUE/RED & WORLD DECK SUITS)   -->
+  <!-- ======================================================================= -->
+  <div id="modal-setup" data-modal-backdrop="modal-setup" class="fixed inset-0 z-40 hidden items-center justify-center bg-ink-950/60 p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-parchment-50 border border-parchment-400 rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl my-auto">
+      <div class="px-5 py-4 border-b border-parchment-300 flex items-center justify-between gap-3 bg-parchment-100 rounded-t-2xl">
+        <div>
+          <h3 id="setup-modal-heading" class="font-display text-base sm:text-lg font-bold text-ink-900">
+            Ära Start-Setup — Ära I
+          </h3>
+          <p class="text-xs text-ink-600">
+            Lege die Ausgangszustände der Six Foundations (Blue / Red) sowie den Startbestand der Suits im World Deck fest
+          </p>
+        </div>
+        <button type="button" data-action="close-modal" data-modal-id="modal-setup"
+          class="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold text-ink-700 hover:bg-parchment-200 cursor-pointer"
+          aria-label="Schließen">
+          ✕
+        </button>
+      </div>
+
+      <form id="form-era-setup" class="p-5 overflow-y-auto custom-scroll space-y-6">
+        <input type="hidden" id="setup-target-era" />
+
+        <div class="subtle-card rounded-xl p-4 space-y-3">
+          <h4 class="font-display text-xs font-bold uppercase tracking-wider text-goldleaf-700">
+            World Deck Startbestand zu Beginn der Ära
+          </h4>
+          <div id="setup-suits-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+        </div>
+
+        <div class="space-y-3">
+          <h4 class="font-display text-xs font-bold uppercase tracking-wider text-goldleaf-700">
+            Six Foundations (I–VI) zu Ära-Beginn (Blue = Default / Red = Altered)
+          </h4>
+          <div id="setup-foundations-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <div class="flex justify-end gap-2.5 pt-2 border-t border-parchment-300">
+          <button type="button" data-action="close-modal" data-modal-id="modal-setup"
+            class="px-4 py-2 rounded-lg text-sm font-semibold bg-parchment-200 hover:bg-parchment-300 text-ink-800 cursor-pointer">
+            Abbrechen
+          </button>
+          <button type="submit"
+            class="px-4 py-2 rounded-lg text-sm font-semibold bg-ink-900 hover:bg-ink-800 text-parchment-50 cursor-pointer">
+            Start-Setup speichern
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 4: NEUE ÄRA EINLÄUTEN                                             -->
+  <!-- ======================================================================= -->
+  <div id="modal-new-era" data-modal-backdrop="modal-new-era" class="fixed inset-0 z-40 hidden items-center justify-center bg-ink-950/60 p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-parchment-50 border border-parchment-400 rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl my-auto">
+      <div class="px-5 py-4 border-b border-parchment-300 flex items-center justify-between bg-parchment-100 rounded-t-2xl">
+        <div>
+          <h3 class="font-display text-base font-bold text-ink-900">Neue Ära einläuten</h3>
+          <p class="text-xs text-ink-600">Ära-Name, World-Deck- &amp; Foundations-Übernahme sowie Start-Kader der Ära</p>
+        </div>
+        <button type="button" data-action="close-modal" data-modal-id="modal-new-era"
+          class="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold text-ink-700 hover:bg-parchment-200 cursor-pointer"
+          aria-label="Schließen">
+          ✕
+        </button>
+      </div>
+      <form id="form-new-era" class="p-5 overflow-y-auto custom-scroll space-y-4">
+        <div>
+          <label for="input-next-era-name" class="block text-xs font-semibold text-ink-800 mb-1">Bezeichnung der neuen Ära</label>
+          <input type="text" id="input-next-era-name" required placeholder="z. B. Zeitalter der Neuen Grundfesten"
+            class="w-full px-3 py-2 rounded-lg bg-white border border-parchment-400 text-sm" />
+        </div>
+
+        <!-- Teilnehmende Spieler der neuen Ära -->
+        <div class="subtle-card rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="font-display text-xs font-bold uppercase tracking-wider text-goldleaf-700">
+                Standard-Spieler der neuen Ära
+              </h4>
+              <p class="text-xs text-ink-600">
+                Vorbelegt mit den Spielern der letzten Partie — anpassbar für die neue Ära
+              </p>
+            </div>
+            <span id="new-era-participants-count" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-parchment-200 text-ink-800 border border-parchment-400">
+              0 Spieler
+            </span>
+          </div>
+
+          <div id="new-era-participants-list" class="flex flex-wrap gap-2"></div>
+
+          <div id="new-era-known-players-box" class="hidden space-y-1.5 pt-2 border-t border-parchment-300">
+            <span class="block text-[11px] font-semibold text-ink-600">Weitere bekannte Chronik-Spieler aufnehmen:</span>
+            <div id="new-era-known-players-list" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="pt-2 border-t border-parchment-300 flex flex-col sm:flex-row gap-2">
+            <input type="text" id="new-era-player-name" placeholder="Neuen Spieler anlegen (Name / Haus)..."
+              class="flex-1 px-3 py-1.5 rounded-lg bg-white border border-parchment-400 text-xs font-semibold" />
+            <select id="new-era-player-color"
+              class="px-2.5 py-1.5 rounded-lg bg-white border border-parchment-400 text-xs font-semibold"></select>
+            <button type="button" data-action="add-new-era-participant-new"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-ink-900 hover:bg-ink-800 text-parchment-50 cursor-pointer shrink-0">
+              + Hinzufügen
+            </button>
+          </div>
+        </div>
+
+        <p class="text-xs text-ink-600 leading-relaxed">
+          Der aktuelle Blue/Red-Zustand der Six Foundations sowie die aktuellen World-Deck-Suit-Bestände werden automatisch als Startwerte der neuen Ära übernommen.
+        </p>
+        <div class="flex justify-end gap-2 pt-2 border-t border-parchment-300">
+          <button type="button" data-action="close-modal" data-modal-id="modal-new-era"
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-parchment-200 text-ink-800 cursor-pointer">
+            Abbrechen
+          </button>
+          <button type="submit"
+            class="px-4 py-2 rounded-lg text-xs font-semibold bg-crimsonseal-600 text-white hover:bg-crimsonseal-700 cursor-pointer">
+            Ära starten
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // 1. KONSTANTEN & OFFIZIELLE SPIELDATEN (OATH: NEW FOUNDATIONS)
+      // =====================================================================
+      const OFFICIAL_OATHS = [
+        'Oath of Supremacy',
+        'Oath of the People',
+        'Oath of Devotion',
+        'Oath of Protection'
+      ];
+
+      const HERALDIC_COLORS = [
+        { id: 'crimson', label: 'Karmesinrot', badge: 'bg-crimsonseal-100 text-crimsonseal-700 border-crimsonseal-600/30', dot: 'bg-crimsonseal-600' },
+        { id: 'forest',  label: 'Waldgrün',    badge: 'bg-forestseal-100 text-forestseal-700 border-forestseal-600/30',    dot: 'bg-forestseal-600' },
+        { id: 'gold',    label: 'Königsgold',  badge: 'bg-goldleaf-100 text-goldleaf-700 border-goldleaf-600/30',       dot: 'bg-goldleaf-600' },
+        { id: 'blue',    label: 'Saphirblau',  badge: 'bg-bluefound-100 text-bluefound-700 border-bluefound-600/30',    dot: 'bg-bluefound-600' },
+        { id: 'purple',  label: 'Amethyst',    badge: 'bg-purple-100 text-purple-800 border-purple-700/30',             dot: 'bg-purple-700' },
+        { id: 'slate',   label: 'Schiefer',    badge: 'bg-stone-200 text-stone-800 border-stone-500/30',                dot: 'bg-stone-700' }
+      ];
+
+      // Suit-Farbkodierung: Discord (#18181b), Nomad (#0d9488), Order (#2563eb), Hearth (#ea580c), Arcane (#9333ea), Beast (#dc2626)
+      const WORLD_SUITS = [
+        {
+          id: 'discord',
+          label: 'Discord',
+          hex: '#18181b',
+          tag: 'bg-[#18181b] text-[#fafafa] border-[#18181b]',
+          headerBg: 'bg-[#18181b] text-[#fafafa]',
+          cardBorder: 'border-[#18181b]/40',
+          accentBg: 'bg-[#18181b]/5'
+        },
+        {
+          id: 'nomad',
+          label: 'Nomad',
+          hex: '#0d9488',
+          tag: 'bg-[#0d9488] text-white border-[#0d9488]',
+          headerBg: 'bg-[#0d9488] text-white',
+          cardBorder: 'border-[#0d9488]/40',
+          accentBg: 'bg-[#0d9488]/5'
+        },
+        {
+          id: 'order',
+          label: 'Order',
+          hex: '#2563eb',
+          tag: 'bg-[#2563eb] text-white border-[#2563eb]',
+          headerBg: 'bg-[#2563eb] text-white',
+          cardBorder: 'border-[#2563eb]/40',
+          accentBg: 'bg-[#2563eb]/5'
+        },
+        {
+          id: 'hearth',
+          label: 'Hearth',
+          hex: '#ea580c',
+          tag: 'bg-[#ea580c] text-white border-[#ea580c]',
+          headerBg: 'bg-[#ea580c] text-white',
+          cardBorder: 'border-[#ea580c]/40',
+          accentBg: 'bg-[#ea580c]/5'
+        },
+        {
+          id: 'arcane',
+          label: 'Arcane',
+          hex: '#9333ea',
+          tag: 'bg-[#9333ea] text-white border-[#9333ea]',
+          headerBg: 'bg-[#9333ea] text-white',
+          cardBorder: 'border-[#9333ea]/40',
+          accentBg: 'bg-[#9333ea]/5'
+        },
+        {
+          id: 'beast',
+          label: 'Beast',
+          hex: '#dc2626',
+          tag: 'bg-[#dc2626] text-white border-[#dc2626]',
+          headerBg: 'bg-[#dc2626] text-white',
+          cardBorder: 'border-[#dc2626]/40',
+          accentBg: 'bg-[#dc2626]/5'
+        }
+      ];
+
+      const SIX_FOUNDATIONS = [
+        {
+          id: 'F1',
+          roman: 'Foundation I',
+          name: 'Map & Exploration',
+          blueTitle: 'Imperial Maps',
+          blueText: 'If the Chancellor is in play, they fill all remaining empty site slots going Hinterward. They pull sites from either the Recent or Forgotten stack in the Atlas box.',
+          redTitle: 'Wide Horizons',
+          redText: 'Remaining empty site slots are left blank during setup. Players gain the Explore action (spend 1 Supply at the Hintermost site and roll defense dice to uncover and populate a new site).'
+        },
+        {
+          id: 'F2',
+          roman: 'Foundation II',
+          name: 'Favor Economy',
+          blueTitle: 'Powerful Tribes',
+          blueText: "Place 3 favor on each suit's bank (or 4 favor in a 5–6 player game). Then add 1 extra favor to the matching bank for every denizen and edifice on the map.",
+          redTitle: 'Movers and Shakers',
+          redText: 'Each player takes 5 extra favor from the shared bank at setup (on top of their usual starting 6). Suit banks are not stocked via the default rule.'
+        },
+        {
+          id: 'F3',
+          roman: 'Foundation III',
+          name: 'Legacy Cards',
+          blueTitle: 'Quiet Ambitions',
+          blueText: 'Each player secretly draws 2 legacy cards, keeps 1 facedown in their play area as a private objective, and returns the other to the box.',
+          redTitle: 'Public Ambitions',
+          redText: 'Deal 4 legacy cards faceup in a shared row near the map. Any player can compete to complete and activate these public legacies during the Chronicle Phase.'
+        },
+        {
+          id: 'F4',
+          roman: 'Foundation IV',
+          name: 'Advisers & Deck',
+          blueTitle: 'Ties of Fellowship',
+          blueText: 'Only players who have no carried-over advisers draw 3 facedown denizens from the starting denizen stack. The remaining cards form the World Deck.',
+          redTitle: 'Teeming World',
+          redText: 'Every player draws facedown denizens until they have 3 starting advisers. All leftover starting denizens are dealt into the regional discard piles, leaving only Visions in the World Deck.'
+        },
+        {
+          id: 'F5',
+          roman: 'Foundation V',
+          name: "People's Favor",
+          blueTitle: "Mob's Favor",
+          blueText: "Set the People's Favor banner to its Mob side with 1 favor on it. If it is the Oathkeeper goal, give it to the Chancellor (or place it in the shared bank).",
+          redTitle: 'Grand Council',
+          redText: "Flip the People's Favor banner to its Grand Council side, changing its active banner power while following the same placement setup."
+        },
+        {
+          id: 'F6',
+          roman: 'Foundation VI',
+          name: 'Darkest Secret',
+          blueTitle: 'Wandering Flame',
+          blueText: 'Set the Darkest Secret banner to its Wandering Flame side with 1 secret on it. If it is the Oathkeeper goal, give it to the Chancellor (or place it in the shared bank).',
+          redTitle: 'Festival',
+          redText: 'Flip the Darkest Secret banner to its Festival side and place the Festival marker near the play area, changing how the banner interacts with cards and secrets.'
+        }
+      ];
+
+      const MAP_CHANGE_LABELS = {
+        KNOWN:     { label: 'Bereits bekannte Gegend', badge: 'bg-parchment-200 text-ink-800 border-parchment-400' },
+        NEW_SITES: { label: 'Neue Orte entdeckt',      badge: 'bg-forestseal-100 text-forestseal-700 border-forestseal-600/30' },
+        MIXED:     { label: 'Bekannt & Neue Orte',     badge: 'bg-goldleaf-100 text-goldleaf-700 border-goldleaf-600/30' }
+      };
+
+      // =====================================================================
+      // 2. SICHERER SPEICHER-LAYER (LOCALSTORAGE + IN-MEMORY-FALLBACK)
+      // =====================================================================
+      const STORAGE_PREFIX = 'oath_nf_book_v6_';
+      const memoryStore = new Map();
+      let localStorageAvailable = true;
+
+      function safeGetItem(key) {
+        try {
+          const val = window.localStorage.getItem(key);
+          if (val !== null) {
+            memoryStore.set(key, val);
+            return val;
+          }
+        } catch (_) {
+          localStorageAvailable = false;
+        }
+        return memoryStore.has(key) ? memoryStore.get(key) : null;
+      }
+
+      function safeSetItem(key, value) {
+        memoryStore.set(key, value);
+        try {
+          window.localStorage.setItem(key, value);
+        } catch (_) {
+          localStorageAvailable = false;
+        }
+      }
+
+      function safeListChronicles() {
+        const map = new Map();
+        try {
+          for (let i = 0; i < window.localStorage.length; i++) {
+            const k = window.localStorage.key(i);
+            if (k && k.startsWith(STORAGE_PREFIX + 'doc_')) {
+              const raw = window.localStorage.getItem(k);
+              if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.code) map.set(parsed.code, parsed);
+              }
+            }
+          }
+        } catch (_) {
+          localStorageAvailable = false;
+        }
+        for (const [k, raw] of memoryStore.entries()) {
+          if (k.startsWith(STORAGE_PREFIX + 'doc_')) {
+            try {
+              const parsed = JSON.parse(raw);
+              if (parsed && parsed.code) map.set(parsed.code, parsed);
+            } catch (_) {}
+          }
+        }
+        return Array.from(map.values());
+      }
+
+      // =====================================================================
+      // 3. ANWENDUNGSZUSTAND & BEISPIEL-CHRONIK
+      // =====================================================================
+      const state = {
+        view: 'landing', // 'landing' | 'chronicle'
+        activeCode: 'SLV842',
+        chronicle: null,
+        eraFilter: 'CURRENT',
+        suitViewMode: 'table', // 'table' | 'chart'
+        hiddenChartSuits: new Set(),
+        selectedChartStepIndex: null,
+        lastEvolutionSteps: [],
+        editorDraft: {
+          participantIds: [],
+          lineageValues: {},
+          wonLegacies: [],
+          lostLegacies: [],
+          foundationsState: { F1: 'blue', F2: 'blue', F3: 'blue', F4: 'blue', F5: 'blue', F6: 'blue' },
+          foundationsNotes: {}
+        },
+        newEraDraft: {
+          participantIds: []
+        },
+        setupDraft: {
+          foundationsState: { F1: 'blue', F2: 'blue', F3: 'blue', F4: 'blue', F5: 'blue', F6: 'blue' }
+        }
+      };
+
+      function normalizeSide(val) {
+        return String(val || '').toLowerCase().trim() === 'red' ? 'red' : 'blue';
+      }
+
+      function createDefaultSuitMap(val = 0) {
+        const obj = {};
+        WORLD_SUITS.forEach(s => { obj[s.id] = Number(val) || 0; });
+        return obj;
+      }
+
+      function createDefaultFoundationsMap(side = 'blue') {
+        const obj = {};
+        SIX_FOUNDATIONS.forEach(f => { obj[f.id] = normalizeSide(side); });
+        return obj;
+      }
+
+      function createDemoChronicle() {
+        return {
+          code: 'SLV842',
+          title: 'Chroniken der Silbernen Mark',
+          description: 'Interaktive Beispiel-Chronik für Oath: New Foundations mit 3 gespielten Partien, aktiven Legacies, World-Deck-Entwicklung und allen Six Foundations.',
+          currentEra: 1,
+          eraNames: {
+            '1': 'Zeitalter der Silbernen Mark'
+          },
+          eraPlayers: {
+            '1': ['p1', 'p2', 'p3', 'p4']
+          },
+          eraStartingFoundations: {
+            '1': { F1: 'blue', F2: 'blue', F3: 'blue', F4: 'blue', F5: 'blue', F6: 'blue' }
+          },
+          eraStartingSuits: {
+            '1': { discord: 4, nomad: 4, order: 4, hearth: 4, arcane: 4, beast: 4 }
+          },
+          players: [
+            { id: 'p1', name: 'Elena von Valen', color: 'crimson' },
+            { id: 'p2', name: 'Marcus Waldläufer', color: 'forest' },
+            { id: 'p3', name: 'Tobias Münzmeister', color: 'gold' },
+            { id: 'p4', name: 'Sophia Schleierhüterin', color: 'blue' }
+          ],
+          games: [
+            {
+              id: 'g1',
+              number: 1,
+              era: 1,
+              date: '2026-10-12',
+              title: 'Aufbruch in die Weiten Horizonte',
+              participantIds: ['p1', 'p2', 'p3', 'p4'],
+              oath: 'Oath of Supremacy',
+              newOath: 'Oath of the People',
+              winnerId: 'p1',
+              winnerRole: 'Chancellor',
+              peoplesFavorId: 'p3',
+              darkestSecretId: 'p4',
+              bannerNotes: 'Erste Grenzorte erschlossen; weite Horizonte öffneten das Hinterland.',
+              wonLegacies: [
+                { title: 'Eiserne Chronik', playerId: 'p1', note: '+1 Gunst bei Machtwechsel an Grenzorten' },
+                { title: 'Pfadfinder der Mark', playerId: 'p2', note: 'Freie Bewegung über unerschlossene Pfade' }
+              ],
+              lostLegacies: [],
+              lineagePoints: { p1: 3, p2: 2, p3: 1, p4: 1 },
+              worldDeckSuits: { discord: 1, nomad: 2, order: -1, hearth: 1, arcane: 0, beast: 1 },
+              mapChange: { status: 'NEW_SITES', details: 'Drei neue Hinterland-Orte aufgedeckt und besetzt.' },
+              foundationsState: { F1: 'red', F2: 'blue', F3: 'blue', F4: 'blue', F5: 'blue', F6: 'blue' },
+              foundationsNotes: { F1: 'Wide Horizons aktiv: Erkunden über Hintermost-Orte etabliert.' },
+              notes: 'Kanzlerin Elena sicherte die Vorherrschaft, während Marcus neue Routen kartierte.'
+            },
+            {
+              id: 'g2',
+              number: 2,
+              era: 1,
+              date: '2026-10-26',
+              title: 'Stimmen des Großen Rates',
+              participantIds: ['p1', 'p2', 'p3', 'p4'],
+              oath: 'Oath of the People',
+              newOath: 'Oath of Devotion',
+              winnerId: 'p3',
+              winnerRole: 'Citizen',
+              peoplesFavorId: 'p3',
+              darkestSecretId: 'p2',
+              bannerNotes: 'Der Große Rat übernahm die Gunst des Volkes.',
+              wonLegacies: [
+                { title: 'Gildensiegel der Mark', playerId: 'p3', note: 'Zusätzliche Gunst bei Handelsabkommen' }
+              ],
+              lostLegacies: [
+                { title: 'Pfadfinder der Mark', playerId: 'p2', note: 'In den Wirren des Rates abgegeben' }
+              ],
+              lineagePoints: { p1: 1, p2: 1, p3: 4, p4: 2 },
+              worldDeckSuits: { discord: -1, nomad: 1, order: 2, hearth: -1, arcane: 1, beast: 0 },
+              mapChange: { status: 'MIXED', details: 'Alte Handelsstraße ausgebaut und ein Außenposten neu gegründet.' },
+              foundationsState: { F1: 'red', F2: 'red', F3: 'red', F4: 'blue', F5: 'red', F6: 'blue' },
+              foundationsNotes: {
+                F2: 'Movers and Shakers gewählt.',
+                F3: 'Public Ambitions liegen offen aus.',
+                F5: 'Grand Council ist nun die aktive Seite von The People’s Favor.'
+              },
+              notes: 'Tobias mobilisierte die Bürgerschaft und wandelte den Eid auf Devotion.'
+            },
+            {
+              id: 'g3',
+              number: 3,
+              era: 1,
+              date: '2026-11-14',
+              title: 'Das Fest im Schleier',
+              participantIds: ['p1', 'p2', 'p3', 'p4'],
+              oath: 'Oath of Devotion',
+              newOath: 'Oath of Protection',
+              winnerId: 'p4',
+              winnerRole: 'Exile — Vision',
+              peoplesFavorId: 'p1',
+              darkestSecretId: 'p4',
+              bannerNotes: 'Festival-Marker im Spiel; dunkle Geheimnisse lenkten den Ausgang.',
+              wonLegacies: [
+                { title: 'Hüterin der Geheimnisse', playerId: 'p4', note: 'Geheimnisse schützen vor Zugriff rivalisierender Häuser' }
+              ],
+              lostLegacies: [],
+              lineagePoints: { p1: 2, p2: 1, p3: 2, p4: 4 },
+              worldDeckSuits: { discord: 2, nomad: -1, order: 0, hearth: 1, arcane: 2, beast: -1 },
+              mapChange: { status: 'KNOWN', details: 'Kämpfe fanden ausschließlich in bereits bekannten Regionen statt.' },
+              foundationsState: { F1: 'red', F2: 'red', F3: 'red', F4: 'blue', F5: 'red', F6: 'red' },
+              foundationsNotes: { F6: 'Festival aktiv — Darkest Secret auf der Altered Side.' },
+              notes: 'Sophia erfüllte ihre Vision im Verborgenen und führte die Mark in den Oath of Protection.'
+            }
+          ]
+        };
+      }
+
+      // =====================================================================
+      // 4. HILFSFUNKTIONEN & SPEICHER-OPERATIONEN
+      // =====================================================================
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function toRoman(num) {
+        const n = Math.max(1, Number(num) || 1);
+        const numerals = [
+          [1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'],
+          [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'],
+          [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']
+        ];
+        let rem = n;
+        let out = '';
+        for (const [val, sym] of numerals) {
+          while (rem >= val) {
+            out += sym;
+            rem -= val;
+          }
+        }
+        return out;
+      }
+
+      function formatSigned(n) {
+        const num = Number(n) || 0;
+        return num > 0 ? `+${num}` : String(num);
+      }
+
+      function getColorMeta(colorId) {
+        return HERALDIC_COLORS.find(c => c.id === colorId) || HERALDIC_COLORS[0];
+      }
+
+      function getPlayer(id) {
+        return (state.chronicle?.players || []).find(p => p.id === id) || null;
+      }
+
+      /**
+       * Liefert die gültigen Teilnehmer-IDs einer Partie (mit Rückfall auf Ära-Kader oder Gesamtkader).
+       */
+      function getGameParticipantIds(game, chronicleObj = state.chronicle) {
+        const allPoolIds = (chronicleObj?.players || []).map(p => p.id);
+        if (Array.isArray(game?.participantIds) && game.participantIds.length > 0) {
+          const valid = game.participantIds.filter(id => allPoolIds.includes(id));
+          if (valid.length > 0) return valid;
+        }
+        const eraKey = String(game?.era || chronicleObj?.currentEra || 1);
+        const eraRoster = chronicleObj?.eraPlayers?.[eraKey];
+        if (Array.isArray(eraRoster) && eraRoster.length > 0) {
+          const validEra = eraRoster.filter(id => allPoolIds.includes(id));
+          if (validEra.length > 0) return validEra;
+        }
+        return allPoolIds;
+      }
+
+      /**
+       * Standard-Spieler für eine neue Partie oder neue Ära:
+       * Primär die Teilnehmer der zuletzt gespielten Partie (optional gefiltert nach Ära).
+       */
+      function getDefaultRosterForNextSession(chronicleObj = state.chronicle, targetEra = null) {
+        if (!chronicleObj) return [];
+        const allPoolIds = (chronicleObj.players || []).map(p => p.id);
+        const sortedGames = [...(chronicleObj.games || [])].sort((a, b) => Number(a.number || 0) - Number(b.number || 0));
+
+        if (targetEra !== null) {
+          const eraGames = sortedGames.filter(g => Number(g.era || 1) === Number(targetEra));
+          if (eraGames.length > 0) {
+            return getGameParticipantIds(eraGames[eraGames.length - 1], chronicleObj);
+          }
+          const eraRoster = chronicleObj.eraPlayers?.[String(targetEra)];
+          if (Array.isArray(eraRoster) && eraRoster.length > 0) {
+            const valid = eraRoster.filter(id => allPoolIds.includes(id));
+            if (valid.length > 0) return valid;
+          }
+        }
+
+        if (sortedGames.length > 0) {
+          return getGameParticipantIds(sortedGames[sortedGames.length - 1], chronicleObj);
+        }
+
+        const curEraKey = String(chronicleObj.currentEra || 1);
+        const curEraRoster = chronicleObj.eraPlayers?.[curEraKey];
+        if (Array.isArray(curEraRoster) && curEraRoster.length > 0) {
+          const valid = curEraRoster.filter(id => allPoolIds.includes(id));
+          if (valid.length > 0) return valid;
+        }
+
+        return allPoolIds;
+      }
+
+      /**
+       * Registriert einen neuen Spieler im Chronik-Pool oder gibt einen vorhandenen mit gleichem Namen zurück.
+       */
+      function registerOrFindChroniclePlayer(name, color = 'crimson') {
+        if (!state.chronicle) return null;
+        const cleanName = String(name || '').trim();
+        if (!cleanName) return null;
+        state.chronicle.players = state.chronicle.players || [];
+
+        const existing = state.chronicle.players.find(
+          p => p.name.trim().toLowerCase() === cleanName.toLowerCase()
+        );
+        if (existing) {
+          return existing;
+        }
+
+        const newPlayer = {
+          id: 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+          name: cleanName,
+          color: HERALDIC_COLORS.some(c => c.id === color) ? color : 'crimson'
+        };
+        state.chronicle.players.push(newPlayer);
+        return newPlayer;
+      }
+
+      function generateCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let out = '';
+        for (let i = 0; i < 6; i++) {
+          out += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return out;
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const toast = document.createElement('div');
+        const palette = type === 'success'
+          ? 'bg-forestseal-700 text-white border-forestseal-600'
+          : type === 'warn'
+            ? 'bg-goldleaf-700 text-white border-goldleaf-600'
+            : 'bg-ink-900 text-parchment-50 border-parchment-400';
+
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium transition-all ${palette}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(6px)';
+          setTimeout(() => toast.remove(), 220);
+        }, 3200);
+      }
+
+      function copyTextSafe(text, successMsg) {
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(text).then(
+              () => showToast(successMsg, 'success'),
+              () => fallbackExecCopy(text, successMsg)
+            );
+            return;
+          }
+        } catch (_) {}
+        fallbackExecCopy(text, successMsg);
+      }
+
+      function fallbackExecCopy(text, successMsg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(successMsg, 'success');
+        } catch (_) {
+          showToast('Kopieren in diesem Browser eingeschränkt: ' + text, 'warn');
+        }
+      }
+
+      function loadChronicleFromStorage(code) {
+        if (!code) return null;
+        const clean = String(code).trim().toUpperCase();
+        const raw = safeGetItem(STORAGE_PREFIX + 'doc_' + clean);
+        if (!raw) return null;
+        try {
+          return JSON.parse(raw);
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function persistChronicle(chronicleObj, showSavedToast = false) {
+        if (!chronicleObj || !chronicleObj.code) return;
+        chronicleObj.code = String(chronicleObj.code).trim().toUpperCase();
+        state.activeCode = chronicleObj.code;
+        state.chronicle = chronicleObj;
+        safeSetItem(STORAGE_PREFIX + 'doc_' + chronicleObj.code, JSON.stringify(chronicleObj));
+        safeSetItem(STORAGE_PREFIX + 'last_code', chronicleObj.code);
+        renderAll();
+        if (showSavedToast) {
+          showToast(`Chronik „${chronicleObj.title}“ gespeichert.`, 'success');
+        }
+      }
+
+      // =====================================================================
+      // 5. ÄRA-BERECHNUNG (LINEAGE, SUITS + EVOLUTION, LEGACIES, FOUNDATIONS)
+      // =====================================================================
+      function computeEraData(chronicle, filterMode) {
+        const allPoolPlayers = chronicle.players || [];
+        const allGames = [...(chronicle.games || [])].sort((a, b) => Number(a.number || 0) - Number(b.number || 0));
+        const currentEra = Number(chronicle.currentEra || 1);
+
+        let selectedGames = allGames;
+        let targetEra = currentEra;
+        let eraTitleLabel = 'Alle Ären (Gesamtverlauf)';
+
+        if (filterMode === 'CURRENT') {
+          selectedGames = allGames.filter(g => Number(g.era || 1) === currentEra);
+          targetEra = currentEra;
+          const eName = chronicle.eraNames?.[String(currentEra)] || '';
+          eraTitleLabel = `Ära ${toRoman(currentEra)}${eName ? ': ' + eName : ''}`;
+        } else if (filterMode && filterMode.startsWith('ERA_')) {
+          const eNum = Number(filterMode.replace('ERA_', ''));
+          selectedGames = allGames.filter(g => Number(g.era || 1) === eNum);
+          targetEra = eNum;
+          const eName = chronicle.eraNames?.[String(eNum)] || '';
+          eraTitleLabel = `Ära ${toRoman(eNum)}${eName ? ': ' + eName : ''}`;
+        }
+
+        // Relevante Spieler der gewählten Ära / Ansicht ermitteln
+        const relevantPlayerIdSet = new Set();
+        if (filterMode === 'ALL') {
+          allPoolPlayers.forEach(p => relevantPlayerIdSet.add(p.id));
+        } else {
+          const eraRoster = chronicle.eraPlayers?.[String(targetEra)];
+          if (Array.isArray(eraRoster) && eraRoster.length > 0) {
+            eraRoster.forEach(id => relevantPlayerIdSet.add(id));
+          } else if (selectedGames.length === 0) {
+            allPoolPlayers.forEach(p => relevantPlayerIdSet.add(p.id));
+          }
+          selectedGames.forEach(g => {
+            getGameParticipantIds(g, chronicle).forEach(id => relevantPlayerIdSet.add(id));
+          });
+        }
+
+        const players = allPoolPlayers.filter(p => relevantPlayerIdSet.has(p.id));
+
+        const statsByPlayer = {};
+        const activeLegaciesMap = {};
+        players.forEach(p => {
+          statsByPlayer[p.id] = {
+            player: p,
+            lineagePoints: 0,
+            wins: 0,
+            gamesPlayed: 0,
+            totalSelectedGames: selectedGames.length,
+            activeCount: 0,
+            activeList: []
+          };
+          activeLegaciesMap[p.id] = new Map();
+        });
+
+        const rawStartSuits = chronicle.eraStartingSuits?.[String(targetEra)] || {};
+        const startSuits = {};
+        const currentSuits = {};
+        WORLD_SUITS.forEach(s => {
+          const v = Number(rawStartSuits[s.id] || 0);
+          startSuits[s.id] = v;
+          currentSuits[s.id] = v;
+        });
+
+        const evolutionSteps = [
+          {
+            label: filterMode === 'ALL' ? 'Chronik-Start' : `Ära ${toRoman(targetEra)} Start`,
+            shortLabel: 'Start',
+            detail: 'Ausgangsbestand',
+            deltas: createDefaultSuitMap(0),
+            totals: { ...startSuits }
+          }
+        ];
+
+        const rawStartFoundations = chronicle.eraStartingFoundations?.[String(targetEra)] || {};
+        const foundationsInfo = {};
+        SIX_FOUNDATIONS.forEach(f => {
+          const startSide = normalizeSide(rawStartFoundations[f.id] || 'blue');
+          foundationsInfo[f.id] = {
+            foundation: f,
+            side: startSide,
+            lastGameNumber: null,
+            lastNote: '',
+            history: [
+              {
+                label: 'Ära-Start',
+                side: startSide,
+                note: startSide === 'red' ? f.redTitle : f.blueTitle
+              }
+            ]
+          };
+        });
+
+        selectedGames.forEach(game => {
+          const partIds = getGameParticipantIds(game, chronicle);
+          const partSet = new Set(partIds);
+
+          partIds.forEach(pid => {
+            if (statsByPlayer[pid]) {
+              statsByPlayer[pid].gamesPlayed += 1;
+            }
+          });
+
+          const lp = game.lineagePoints || {};
+          players.forEach(p => {
+            if (statsByPlayer[p.id] && (partSet.has(p.id) || lp[p.id] !== undefined)) {
+              statsByPlayer[p.id].lineagePoints += Number(lp[p.id] || 0);
+            }
+          });
+          if (game.winnerId && statsByPlayer[game.winnerId]) {
+            statsByPlayer[game.winnerId].wins += 1;
+          }
+
+          const deltas = {};
+          WORLD_SUITS.forEach(s => {
+            const d = Number(game.worldDeckSuits?.[s.id] || 0);
+            deltas[s.id] = d;
+            currentSuits[s.id] = Number(currentSuits[s.id] || 0) + d;
+          });
+          evolutionSteps.push({
+            label: `Partie #${game.number}`,
+            shortLabel: `#${game.number}`,
+            detail: game.title || game.oath || '',
+            deltas,
+            totals: { ...currentSuits }
+          });
+
+          (game.wonLegacies || []).forEach(leg => {
+            if (!leg || !leg.title || !leg.playerId) return;
+            const pMap = activeLegaciesMap[leg.playerId];
+            if (!pMap) return;
+            const key = leg.title.trim().toLowerCase();
+            pMap.set(key, {
+              title: leg.title.trim(),
+              note: (leg.note || '').trim(),
+              gameNumber: game.number
+            });
+          });
+
+          (game.lostLegacies || []).forEach(leg => {
+            if (!leg || !leg.title) return;
+            const key = leg.title.trim().toLowerCase();
+            if (leg.playerId && activeLegaciesMap[leg.playerId]) {
+              activeLegaciesMap[leg.playerId].delete(key);
+            } else {
+              Object.values(activeLegaciesMap).forEach(m => m.delete(key));
+            }
+          });
+
+          SIX_FOUNDATIONS.forEach(f => {
+            const info = foundationsInfo[f.id];
+            const prevSide = info.side;
+            const nextSide = normalizeSide(game.foundationsState?.[f.id] || prevSide);
+            const note = (game.foundationsNotes?.[f.id] || '').trim();
+            info.side = nextSide;
+            info.lastGameNumber = game.number;
+            if (note) info.lastNote = note;
+
+            info.history.push({
+              label: `Partie #${game.number}`,
+              side: nextSide,
+              note: note || (nextSide !== prevSide ? `Gewechselt auf ${nextSide.toUpperCase()}` : `Bestätigt als ${nextSide.toUpperCase()}`)
+            });
+          });
+        });
+
+        players.forEach(p => {
+          const list = Array.from(activeLegaciesMap[p.id]?.values() || []);
+          statsByPlayer[p.id].activeList = list;
+          statsByPlayer[p.id].activeCount = list.length;
+        });
+
+        const leaderboard = Object.values(statsByPlayer).sort((a, b) => {
+          if (b.lineagePoints !== a.lineagePoints) return b.lineagePoints - a.lineagePoints;
+          if (b.wins !== a.wins) return b.wins - a.wins;
+          return a.player.name.localeCompare(b.player.name, 'de');
+        });
+
+        return {
+          targetEra,
+          eraTitleLabel,
+          eraPlayers: players,
+          selectedGames,
+          leaderboard,
+          activeLegaciesMap,
+          startSuits,
+          currentSuits,
+          evolutionSteps,
+          foundationsInfo
+        };
+      }
+
+      // =====================================================================
+      // 6. RENDERING (INKL. TABELLE & INTERAKTIVEM SVG-LINIENPLOT)
+      // =====================================================================
+      function renderAll() {
+        const storageBadge = document.getElementById('storage-mode-badge');
+        if (storageBadge) {
+          storageBadge.innerHTML = localStorageAvailable
+            ? '<span class="w-1.5 h-1.5 rounded-full bg-forestseal-600"></span> Lokal gespeichert'
+            : '<span class="w-1.5 h-1.5 rounded-full bg-goldleaf-600"></span> Sitzungs-Speicher (Sandbox)';
+        }
+
+        const landingEl = document.getElementById('landing-view');
+        const chronicleEl = document.getElementById('chronicle-view');
+        const headerBadge = document.getElementById('header-chronicle-badge');
+        const headerMeta = document.getElementById('header-meta-row');
+        const navChronicleBtn = document.getElementById('nav-chronicle-btn');
+        const navNewGameBtn = document.getElementById('nav-new-game-btn');
+        const navExportBtn = document.getElementById('nav-export-btn');
+
+        renderSavedChroniclesOnLanding();
+
+        if (state.view === 'landing' || !state.chronicle) {
+          landingEl.classList.remove('hidden');
+          chronicleEl.classList.add('hidden');
+          headerBadge.classList.add('hidden');
+          headerMeta.classList.add('hidden');
+          navNewGameBtn.classList.add('hidden');
+          if (state.chronicle) {
+            navChronicleBtn.classList.remove('hidden');
+            navExportBtn.classList.remove('hidden');
+          } else {
+            navChronicleBtn.classList.add('hidden');
+            navExportBtn.classList.add('hidden');
+          }
+          return;
+        }
+
+        landingEl.classList.add('hidden');
+        chronicleEl.classList.remove('hidden');
+        headerBadge.classList.remove('hidden');
+        headerMeta.classList.remove('hidden');
+        headerMeta.classList.add('flex');
+        navChronicleBtn.classList.add('hidden');
+        navNewGameBtn.classList.remove('hidden');
+        navExportBtn.classList.remove('hidden');
+
+        const c = state.chronicle;
+        headerBadge.textContent = c.title;
+        document.getElementById('header-era-label').textContent = `Aktuelle Ära ${toRoman(c.currentEra || 1)}`;
+        document.getElementById('header-code-btn').textContent = c.code;
+        document.getElementById('modal-share-code-text').textContent = c.code;
+
+        const eraSel = document.getElementById('era-selector');
+        const eraSet = new Set([Number(c.currentEra || 1)]);
+        (c.games || []).forEach(g => eraSet.add(Number(g.era || 1)));
+        Object.keys(c.eraNames || {}).forEach(k => eraSet.add(Number(k)));
+        const sortedEras = Array.from(eraSet).filter(n => n > 0).sort((a, b) => a - b);
+
+        eraSel.innerHTML = `
+          <option value="CURRENT">Aktuelle Ära (Ära ${toRoman(c.currentEra || 1)})</option>
+          ${sortedEras.map(n => `<option value="ERA_${n}">Ära ${toRoman(n)}${c.eraNames?.[String(n)] ? ' — ' + esc(c.eraNames[String(n)]) : ''}</option>`).join('')}
+          <option value="ALL">Alle Ären (Gesamt)</option>
+        `;
+        if (Array.from(eraSel.options).some(o => o.value === state.eraFilter)) {
+          eraSel.value = state.eraFilter;
+        } else {
+          state.eraFilter = 'CURRENT';
+          eraSel.value = 'CURRENT';
+        }
+
+        const eraData = computeEraData(c, state.eraFilter);
+        state.lastEvolutionSteps = eraData.evolutionSteps;
+
+        if (state.selectedChartStepIndex === null || state.selectedChartStepIndex >= eraData.evolutionSteps.length) {
+          state.selectedChartStepIndex = eraData.evolutionSteps.length - 1;
+        }
+
+        document.getElementById('era-subtitle-pill').textContent = eraData.eraTitleLabel;
+        document.getElementById('chronicle-main-title').textContent = c.title;
+        document.getElementById('chronicle-main-desc').textContent = c.description || '';
+        document.getElementById('era-games-badge').textContent = `${eraData.selectedGames.length} ${eraData.selectedGames.length === 1 ? 'Partie' : 'Partien'}`;
+
+        renderLeaderboard(eraData.leaderboard);
+        renderWorldDeckCards(eraData.currentSuits, eraData.startSuits);
+        renderSuitEvolutionSection(eraData.evolutionSteps);
+        renderActiveLegacies(eraData.eraPlayers, eraData.activeLegaciesMap);
+        renderSixFoundations(eraData.foundationsInfo);
+        renderGamesList(eraData.selectedGames);
+      }
+
+      function renderSavedChroniclesOnLanding() {
+        const listEl = document.getElementById('saved-chronicles-list');
+        if (!listEl) return;
+        const docs = safeListChronicles();
+        if (!docs.length) {
+          listEl.innerHTML = `
+            <div class="col-span-full p-4 rounded-xl bg-parchment-50 border border-parchment-300 text-xs text-ink-600">
+              Noch keine eigene Chronik gespeichert. Klicke oben auf <strong>„Interaktive Beispiel-Chronik öffnen“</strong> oder lege eine neue Chronik an.
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = docs.map(doc => `
+          <div class="subtle-card rounded-xl p-4 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-parchment-200 text-ink-900 border border-parchment-400">
+                  ${esc(doc.code)}
+                </span>
+                <span class="text-xs text-ink-600">${(doc.games || []).length} Partien</span>
+              </div>
+              <p class="font-display font-bold text-sm text-ink-900 truncate mt-1">${esc(doc.title)}</p>
+              <p class="text-xs text-ink-600 truncate">${(doc.players || []).map(p => p.name).join(', ')}</p>
+            </div>
+            <button type="button" data-action="open-saved-chronicle" data-code="${esc(doc.code)}"
+              class="px-3 py-2 rounded-lg text-xs font-semibold bg-ink-900 hover:bg-ink-800 text-parchment-50 shrink-0 cursor-pointer">
+              Öffnen
+            </button>
+          </div>
+        `).join('');
+      }
+
+      function renderLeaderboard(leaderboard) {
+        const container = document.getElementById('leaderboard-container');
+        if (!leaderboard.length) {
+          container.innerHTML = `<p class="text-xs text-ink-600 italic">Keine Spieler eingetragen.</p>`;
+          return;
+        }
+        const maxPoints = Math.max(1, ...leaderboard.map(item => Math.max(0, item.lineagePoints)));
+
+        container.innerHTML = leaderboard.map((row, idx) => {
+          const color = getColorMeta(row.player.color);
+          const barWidth = row.lineagePoints > 0 ? Math.max(8, Math.round((row.lineagePoints / maxPoints) * 100)) : 0;
+          const participationText = row.totalSelectedGames > 0
+            ? `${row.gamesPlayed}/${row.totalSelectedGames} Partien`
+            : 'Ära-Kader';
+          return `
+            <div class="subtle-card rounded-xl p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-6 h-6 rounded-full bg-parchment-200 border border-parchment-400 text-xs font-bold flex items-center justify-center shrink-0">
+                    ${idx + 1}
+                  </span>
+                  <span class="w-2.5 h-2.5 rounded-full ${color.dot} shrink-0"></span>
+                  <span class="font-display font-bold text-sm text-ink-900 truncate">${esc(row.player.name)}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 shrink-0 text-xs">
+                  <span class="px-2 py-0.5 rounded bg-parchment-100 text-ink-700 border border-parchment-300 font-medium" title="Teilgenommene Partien">
+                    ${participationText}
+                  </span>
+                  <span class="px-2 py-0.5 rounded bg-parchment-200 text-ink-700 font-medium">
+                    ${row.wins} ${row.wins === 1 ? 'Sieg' : 'Siege'}
+                  </span>
+                  <span class="px-2 py-0.5 rounded bg-forestseal-100 text-forestseal-700 font-semibold">
+                    ${row.activeCount} Legacies
+                  </span>
+                  <span class="font-display font-extrabold text-sm text-ink-900 min-w-[48px] text-right">
+                    ${row.lineagePoints} LP
+                  </span>
+                </div>
+              </div>
+              <div class="w-full h-2 rounded-full bg-parchment-200 overflow-hidden">
+                <div class="h-full rounded-full ${color.dot} transition-all duration-300" style="width: ${barWidth}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderWorldDeckCards(currentSuits, startSuits) {
+        const grid = document.getElementById('world-deck-cards-grid');
+        let totalCards = 0;
+
+        grid.innerHTML = WORLD_SUITS.map(s => {
+          const cur = Number(currentSuits[s.id] || 0);
+          const start = Number(startSuits[s.id] || 0);
+          const diff = cur - start;
+          totalCards += cur;
+
+          const diffHtml = diff > 0
+            ? `<span class="text-[11px] font-bold text-forestseal-700">${formatSigned(diff)}</span>`
+            : diff < 0
+              ? `<span class="text-[11px] font-bold text-crimsonseal-700">${formatSigned(diff)}</span>`
+              : `<span class="text-[11px] text-ink-500">±0</span>`;
+
+          return `
+            <div class="subtle-card rounded-xl p-3 flex flex-col justify-between gap-1.5 border ${s.cardBorder} ${s.accentBg}">
+              <div class="flex items-center justify-between gap-1">
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold border ${s.tag}">${esc(s.label)}</span>
+                ${diffHtml}
+              </div>
+              <div class="flex items-baseline justify-between pt-1">
+                <span class="text-[11px] text-ink-600">Aktuell</span>
+                <span class="font-display text-xl font-extrabold ${cur < 0 ? 'text-crimsonseal-700' : 'text-ink-900'}">
+                  ${cur}
+                </span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('world-deck-total-pill').textContent = `${totalCards} Karten gesamt`;
+      }
+
+      function renderSuitEvolutionSection(steps) {
+        const btnTable = document.getElementById('btn-suit-view-table');
+        const btnChart = document.getElementById('btn-suit-view-chart');
+        const tableWrap = document.getElementById('suit-evolution-table-wrapper');
+        const chartWrap = document.getElementById('suit-evolution-chart-wrapper');
+
+        const isChart = state.suitViewMode === 'chart';
+
+        if (btnTable && btnChart) {
+          btnTable.className = `px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${!isChart ? 'bg-ink-900 text-parchment-50 shadow-sm' : 'text-ink-800 hover:bg-parchment-300'}`;
+          btnChart.className = `px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${isChart ? 'bg-ink-900 text-parchment-50 shadow-sm' : 'text-ink-800 hover:bg-parchment-300'}`;
+        }
+
+        if (isChart) {
+          tableWrap.classList.add('hidden');
+          chartWrap.classList.remove('hidden');
+          renderSuitEvolutionChart(steps);
+        } else {
+          chartWrap.classList.add('hidden');
+          tableWrap.classList.remove('hidden');
+          renderSuitEvolutionTable(steps);
+        }
+      }
+
+      function renderSuitEvolutionTable(steps) {
+        const table = document.getElementById('suit-evolution-table');
+        const headSuits = WORLD_SUITS.map(s => `
+          <th class="px-3 py-2.5 font-display text-xs font-bold border-b border-parchment-300 text-right whitespace-nowrap ${s.headerBg}">
+            ${esc(s.label)}
+          </th>
+        `).join('');
+
+        const rowsHtml = steps.map((step, idx) => {
+          const isLast = idx === steps.length - 1;
+          const rowClass = isLast ? 'bg-goldleaf-100/45 font-semibold' : (idx % 2 === 1 ? 'bg-parchment-50/60' : 'bg-white');
+
+          const cells = WORLD_SUITS.map(s => {
+            const totalVal = Number(step.totals[s.id] || 0);
+            const deltaVal = Number(step.deltas[s.id] || 0);
+            const subHtml = idx === 0
+              ? `<span class="block text-[10px] font-normal text-ink-500">Start</span>`
+              : deltaVal > 0
+                ? `<span class="block text-[10px] font-bold text-forestseal-700">${formatSigned(deltaVal)}</span>`
+                : deltaVal < 0
+                  ? `<span class="block text-[10px] font-bold text-crimsonseal-700">${formatSigned(deltaVal)}</span>`
+                  : `<span class="block text-[10px] font-normal text-ink-400">±0</span>`;
+
+            return `
+              <td class="px-3 py-2 border-b border-parchment-200 text-right tabular-nums whitespace-nowrap ${s.accentBg} ${totalVal < 0 ? 'text-crimsonseal-700' : 'text-ink-900'}">
+                <span class="font-bold">${totalVal}</span>
+                ${subHtml}
+              </td>
+            `;
+          }).join('');
+
+          return `
+            <tr class="${rowClass}">
+              <td class="px-3 py-2 border-b border-parchment-200 font-semibold text-ink-900 whitespace-nowrap">${esc(step.label)}</td>
+              <td class="px-3 py-2 border-b border-parchment-200 font-serif text-xs text-ink-700 max-w-[240px] truncate">${esc(step.detail || '-')}</td>
+              ${cells}
+            </tr>
+          `;
+        }).join('');
+
+        table.innerHTML = `
+          <thead>
+            <tr>
+              <th class="px-3 py-2.5 font-display text-xs font-bold text-ink-900 border-b border-parchment-300 bg-parchment-100 whitespace-nowrap">Schritt</th>
+              <th class="px-3 py-2.5 font-display text-xs font-bold text-ink-900 border-b border-parchment-300 bg-parchment-100 whitespace-nowrap">Kontext</th>
+              ${headSuits}
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        `;
+      }
+
+      function renderSuitEvolutionChart(steps) {
+        const legendEl = document.getElementById('suit-chart-legend');
+        const svgContainer = document.getElementById('suit-evolution-svg-container');
+
+        const visibleSuits = WORLD_SUITS.filter(s => !state.hiddenChartSuits.has(s.id));
+
+        legendEl.innerHTML = WORLD_SUITS.map(s => {
+          const isHidden = state.hiddenChartSuits.has(s.id);
+          return `
+            <button type="button" data-action="toggle-chart-suit" data-suit="${s.id}"
+              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${isHidden ? 'bg-parchment-100 text-ink-500 border-parchment-300 opacity-55 line-through' : s.tag + ' shadow-sm'}"
+              title="${isHidden ? 'Suit einblenden' : 'Suit ausblenden'}">
+              <span class="w-2.5 h-2.5 rounded-full border border-white/60" style="background-color: ${isHidden ? '#877059' : '#ffffff'}"></span>
+              <span>${esc(s.label)}</span>
+            </button>
+          `;
+        }).join('');
+
+        const svgWidth = 820;
+        const svgHeight = 310;
+        const padLeft = 48;
+        const padRight = 32;
+        const padTop = 24;
+        const padBottom = 46;
+        const plotW = svgWidth - padLeft - padRight;
+        const plotH = svgHeight - padTop - padBottom;
+
+        let minVal = 0;
+        let maxVal = 5;
+        const suitsForScale = visibleSuits.length ? visibleSuits : WORLD_SUITS;
+        steps.forEach(step => {
+          suitsForScale.forEach(s => {
+            const v = Number(step.totals[s.id] || 0);
+            if (v < minVal) minVal = v;
+            if (v > maxVal) maxVal = v;
+          });
+        });
+        if (maxVal === minVal) maxVal = minVal + 2;
+        const yMin = Math.min(0, Math.floor(minVal));
+        const yMax = Math.ceil(maxVal + 1);
+        const ySpan = Math.max(1, yMax - yMin);
+
+        const count = steps.length;
+        const getX = idx => {
+          if (count <= 1) return padLeft + plotW / 2;
+          return padLeft + (idx / (count - 1)) * plotW;
+        };
+        const getY = val => padTop + plotH - ((Number(val) - yMin) / ySpan) * plotH;
+
+        const yTickStep = ySpan <= 8 ? 1 : Math.ceil(ySpan / 6);
+        let gridSvg = '';
+        for (let yVal = yMin; yVal <= yMax; yVal += yTickStep) {
+          const yPos = getY(yVal);
+          const isZero = yVal === 0;
+          gridSvg += `
+            <line x1="${padLeft}" y1="${yPos.toFixed(1)}" x2="${svgWidth - padRight}" y2="${yPos.toFixed(1)}"
+              stroke="${isZero ? '#877059' : '#e6d5b5'}" stroke-width="${isZero ? '1.5' : '1'}"
+              stroke-dasharray="${isZero ? 'none' : '4 4'}" />
+            <text x="${padLeft - 10}" y="${(yPos + 4).toFixed(1)}" text-anchor="end"
+              fill="#4a3a2b" font-size="11" font-family="Inter, sans-serif" font-weight="600">${yVal}</text>
+          `;
+        }
+
+        let xLabelsSvg = '';
+        steps.forEach((step, idx) => {
+          const xPos = getX(idx);
+          const isSelected = idx === state.selectedChartStepIndex;
+          xLabelsSvg += `
+            <line x1="${xPos.toFixed(1)}" y1="${padTop}" x2="${xPos.toFixed(1)}" y2="${padTop + plotH}"
+              stroke="${isSelected ? '#b47d12' : '#f3e8d2'}" stroke-width="${isSelected ? '2' : '1'}" />
+            <text x="${xPos.toFixed(1)}" y="${svgHeight - 16}" text-anchor="middle"
+              fill="${isSelected ? '#1f1811' : '#4a3a2b'}" font-size="11" font-family="Cinzel, serif" font-weight="700">
+              ${esc(step.label)}
+            </text>
+          `;
+        });
+
+        let linesSvg = '';
+        visibleSuits.forEach((s, sIdx) => {
+          const points = steps.map((step, idx) => {
+            const x = getX(idx);
+            const y = getY(step.totals[s.id] || 0);
+            return `${x.toFixed(1)},${y.toFixed(1)}`;
+          });
+
+          if (points.length > 1) {
+            linesSvg += `
+              <polyline fill="none" stroke="${s.hex}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+                points="${points.join(' ')}" />
+            `;
+          }
+
+          steps.forEach((step, idx) => {
+            const val = Number(step.totals[s.id] || 0);
+            const deltaVal = Number(step.deltas[s.id] || 0);
+            const deltaStr = idx === 0 ? 'Start' : formatSigned(deltaVal);
+            const cx = getX(idx);
+            const cy = getY(val);
+            const isSelected = idx === state.selectedChartStepIndex;
+            const r = isSelected ? 6 : 4.5;
+            const labelOffsetY = (sIdx % 2 === 0 ? -9 : 14);
+            linesSvg += `
+              <g data-action="select-chart-step" data-step-index="${idx}" class="cursor-pointer">
+                <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${s.hex}" stroke="#ffffff" stroke-width="2">
+                  <title>${esc(step.label)} — ${esc(s.label)}: ${val} (${deltaStr})</title>
+                </circle>
+                ${isSelected ? `<text x="${cx.toFixed(1)}" y="${(cy + labelOffsetY).toFixed(1)}" text-anchor="middle" fill="${s.hex}" font-size="10" font-family="Inter, sans-serif" font-weight="800">${val}</text>` : ''}
+              </g>
+            `;
+          });
+        });
+
+        let hitZonesSvg = '';
+        const colW = count > 1 ? plotW / (count - 1) : plotW;
+        steps.forEach((step, idx) => {
+          const cx = getX(idx);
+          const xStart = Math.max(padLeft - 14, cx - colW / 2);
+          const width = Math.min(svgWidth - padRight + 14 - xStart, colW);
+          const hoverSummary = visibleSuits
+            .map(s => `${s.label}: ${Number(step.totals[s.id] || 0)} (${idx === 0 ? 'Start' : formatSigned(step.deltas[s.id] || 0)})`)
+            .join(' | ');
+          hitZonesSvg += `
+            <rect x="${xStart.toFixed(1)}" y="${padTop}" width="${Math.max(24, width).toFixed(1)}" height="${plotH + 26}"
+              fill="transparent" class="cursor-pointer"
+              data-action="select-chart-step" data-step-index="${idx}">
+              <title>${esc(step.label)}: ${esc(hoverSummary)}</title>
+            </rect>
+          `;
+        });
+
+        svgContainer.innerHTML = `
+          <svg viewBox="0 0 ${svgWidth} ${svgHeight}" class="w-full h-auto select-none" role="img" aria-label="Linienplot der Suit-Entwicklung im World Deck">
+            ${gridSvg}
+            ${xLabelsSvg}
+            ${linesSvg}
+            ${hitZonesSvg}
+          </svg>
+        `;
+
+        renderSuitChartInspector(steps);
+      }
+
+      function renderSuitChartInspector(steps) {
+        const inspector = document.getElementById('suit-chart-inspector');
+        if (!inspector || !steps.length) return;
+        const idx = Math.min(Math.max(0, state.selectedChartStepIndex ?? (steps.length - 1)), steps.length - 1);
+        const step = steps[idx];
+        const visibleSuits = WORLD_SUITS.filter(s => !state.hiddenChartSuits.has(s.id));
+        const suitsToShow = visibleSuits.length ? visibleSuits : WORLD_SUITS;
+
+        const badgesHtml = suitsToShow.map(s => {
+          const total = Number(step.totals[s.id] || 0);
+          const delta = Number(step.deltas[s.id] || 0);
+          const deltaStr = idx === 0 ? 'Start' : formatSigned(delta);
+          return `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border ${s.tag}">
+              <span>${esc(s.label)}: ${total}</span>
+              <span class="opacity-85 text-[11px]">(${deltaStr})</span>
+            </span>
+          `;
+        }).join('');
+
+        inspector.innerHTML = `
+          <div class="space-y-0.5 shrink-0">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-goldleaf-700 block">
+              Ausgewählter Zeitpunkt (Punkt anklicken)
+            </span>
+            <p class="font-display text-sm font-bold text-ink-900">
+              ${esc(step.label)}${step.detail ? ' — ' + esc(step.detail) : ''}
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">${badgesHtml}</div>
+        `;
+      }
+
+      function renderActiveLegacies(players, activeLegaciesMap) {
+        const grid = document.getElementById('active-legacies-grid');
+        if (!players.length) {
+          grid.innerHTML = `<p class="text-xs text-ink-600 italic">Keine Spieler angelegt.</p>`;
+          return;
+        }
+
+        grid.innerHTML = players.map(p => {
+          const color = getColorMeta(p.color);
+          const list = Array.from(activeLegaciesMap[p.id]?.values() || []);
+          const cardsHtml = list.length
+            ? list.map(item => `
+                <div class="p-2.5 rounded-lg bg-white border border-parchment-300">
+                  <div class="flex items-start justify-between gap-2">
+                    <span class="font-semibold text-xs sm:text-sm text-ink-900">${esc(item.title)}</span>
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-forestseal-100 text-forestseal-700 shrink-0">
+                      Partie #${item.gameNumber}
+                    </span>
+                  </div>
+                  ${item.note ? `<p class="font-serif text-xs text-ink-700 mt-1">${esc(item.note)}</p>` : ''}
+                </div>
+              `).join('')
+            : `<p class="text-xs text-ink-500 italic py-2">Aktuell keine aktiven Legacy-Fähigkeiten.</p>`;
+
+          return `
+            <div class="subtle-card rounded-xl p-3.5 flex flex-col gap-2.5">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-parchment-300">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-full ${color.dot} shrink-0"></span>
+                  <span class="font-display font-bold text-sm text-ink-900 truncate">${esc(p.name)}</span>
+                </div>
+                <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-parchment-200 text-ink-800">
+                  ${list.length} aktiv
+                </span>
+              </div>
+              <div class="space-y-2">${cardsHtml}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderSixFoundations(foundationsInfo) {
+        const grid = document.getElementById('six-foundations-grid');
+        let blueCount = 0;
+        let redCount = 0;
+
+        grid.innerHTML = SIX_FOUNDATIONS.map(f => {
+          const info = foundationsInfo[f.id] || { side: 'blue', history: [] };
+          const isRed = normalizeSide(info.side) === 'red';
+          if (isRed) redCount++; else blueCount++;
+
+          const activeTitle = isRed ? f.redTitle : f.blueTitle;
+          const activeText = isRed ? f.redText : f.blueText;
+          const altTitle = isRed ? f.blueTitle : f.redTitle;
+          const altText = isRed ? f.blueText : f.redText;
+
+          const cardTheme = isRed
+            ? 'border-redfound-600/50 bg-redfound-100/35'
+            : 'border-bluefound-600/45 bg-bluefound-100/35';
+
+          const pillHtml = isRed
+            ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-redfound-600 text-white">Red (Altered)</span>'
+            : '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-bluefound-600 text-white">Blue (Default)</span>';
+
+          const sessionSteps = (info.history || []).filter(h => h.label !== 'Ära-Start');
+
+          return `
+            <article class="rounded-xl border p-4 flex flex-col justify-between gap-3 ${cardTheme}">
+              <div class="space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-ink-600">${esc(f.roman)}</span>
+                    <h4 class="font-display text-sm sm:text-base font-bold text-ink-900">${esc(f.name)}</h4>
+                  </div>
+                  ${pillHtml}
+                </div>
+
+                <div class="p-3 rounded-lg bg-white border border-parchment-300">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="font-display text-xs sm:text-sm font-bold text-ink-900">${esc(activeTitle)}</span>
+                    <span class="text-[11px] font-semibold text-ink-600">
+                      ${info.lastGameNumber ? `Stand Partie #${info.lastGameNumber}` : 'Ära-Start'}
+                    </span>
+                  </div>
+                  <p class="font-serif text-xs sm:text-sm text-ink-800 leading-relaxed">${esc(activeText)}</p>
+                  ${info.lastNote ? `
+                    <p class="mt-2 pt-1.5 border-t border-parchment-200 text-xs text-ink-700">
+                      <strong>Notiz:</strong> ${esc(info.lastNote)}
+                    </p>
+                  ` : ''}
+                </div>
+
+                <details class="text-xs text-ink-700">
+                  <summary class="cursor-pointer font-semibold hover:text-ink-900 select-none">
+                    Gegenseite (${isRed ? 'Blue: ' + esc(altTitle) : 'Red: ' + esc(altTitle)}) anzeigen
+                  </summary>
+                  <div class="mt-1.5 p-2.5 rounded-lg bg-parchment-50 border border-parchment-300 font-serif text-xs text-ink-700">
+                    <strong>${esc(altTitle)}:</strong> ${esc(altText)}
+                  </div>
+                </details>
+              </div>
+
+              ${sessionSteps.length ? `
+                <details class="text-xs text-ink-700 pt-2 border-t border-parchment-300">
+                  <summary class="cursor-pointer font-semibold hover:text-ink-900 select-none">
+                    Verlauf über Partien (${sessionSteps.length})
+                  </summary>
+                  <ul class="mt-1.5 space-y-1 pl-3 border-l-2 border-parchment-400">
+                    ${sessionSteps.map(s => `
+                      <li>
+                        <strong>${esc(s.label)}:</strong>
+                        <span class="uppercase font-bold ${s.side === 'red' ? 'text-redfound-700' : 'text-bluefound-700'}">${esc(s.side)}</span>
+                        ${s.note ? ` — <span class="font-serif">${esc(s.note)}</span>` : ''}
+                      </li>
+                    `).join('')}
+                  </ul>
+                </details>
+              ` : `
+                <div class="text-[11px] text-ink-600 pt-2 border-t border-parchment-300/80">
+                  Noch keine Partien in dieser Auswahl.
+                </div>
+              `}
+            </article>
+          `;
+        }).join('');
+
+        document.getElementById('foundations-count-pill').textContent = `${blueCount} Blue / ${redCount} Red`;
+      }
+
+      function renderGamesList(games) {
+        const container = document.getElementById('games-list-container');
+        if (!games.length) {
+          container.innerHTML = `
+            <div class="book-card rounded-2xl p-6 text-center space-y-2">
+              <p class="font-display font-bold text-base text-ink-900">Noch keine Partien in dieser Ära dokumentiert</p>
+              <p class="text-xs sm:text-sm text-ink-600">Klicke auf <strong>„+ Neue Partie eintragen“</strong>, um den ersten Eintrag anzulegen.</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = games.map(game => {
+          const winner = getPlayer(game.winnerId);
+          const winnerColor = winner ? getColorMeta(winner.color) : null;
+          const pfPlayer = getPlayer(game.peoplesFavorId);
+          const dsPlayer = getPlayer(game.darkestSecretId);
+          const mapMeta = MAP_CHANGE_LABELS[game.mapChange?.status] || MAP_CHANGE_LABELS.KNOWN;
+          const participantIds = getGameParticipantIds(game, state.chronicle);
+          const participants = participantIds.map(id => getPlayer(id)).filter(Boolean);
+
+          const participantBadges = participants.map(p => {
+            const c = getColorMeta(p.color);
+            return `
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${c.badge}">
+                <span class="w-1.5 h-1.5 rounded-full ${c.dot}"></span>
+                ${esc(p.name)}
+              </span>
+            `;
+          }).join('');
+
+          const lpTags = participants.map(p => {
+            const pts = Number(game.lineagePoints?.[p.id] || 0);
+            const c = getColorMeta(p.color);
+            return `
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-parchment-300">
+                <span class="w-2 h-2 rounded-full ${c.dot}"></span>
+                ${esc(p.name)}: <strong>${pts} LP</strong>
+              </span>
+            `;
+          }).join('');
+
+          const suitTags = WORLD_SUITS.map(s => {
+            const d = Number(game.worldDeckSuits?.[s.id] || 0);
+            const opacityCls = d === 0 ? 'opacity-70' : '';
+            return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-bold border ${s.tag} ${opacityCls}">${esc(s.label)}: ${formatSigned(d)}</span>`;
+          }).join('');
+
+          const wonHtml = (game.wonLegacies || []).map(l => {
+            const pl = getPlayer(l.playerId);
+            return `<li class="text-xs"><strong class="text-ink-900">${esc(l.title)}</strong>${pl ? ` (${esc(pl.name)})` : ''}${l.note ? ` — <span class="font-serif text-ink-700">${esc(l.note)}</span>` : ''}</li>`;
+          }).join('');
+
+          const lostHtml = (game.lostLegacies || []).map(l => {
+            const pl = getPlayer(l.playerId);
+            return `<li class="text-xs"><strong class="text-ink-900">${esc(l.title)}</strong>${pl ? ` (${esc(pl.name)})` : ''}${l.note ? ` — <span class="font-serif text-ink-700">${esc(l.note)}</span>` : ''}</li>`;
+          }).join('');
+
+          const foundBoxes = SIX_FOUNDATIONS.map(f => {
+            const side = normalizeSide(game.foundationsState?.[f.id] || 'blue');
+            const isRed = side === 'red';
+            const note = game.foundationsNotes?.[f.id] || '';
+            const badge = isRed
+              ? 'bg-redfound-100 text-redfound-700 border-redfound-600/30'
+              : 'bg-bluefound-100 text-bluefound-700 border-bluefound-600/30';
+            return `
+              <div class="p-2 rounded-lg bg-white border border-parchment-300 text-xs flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-2">
+                  <strong class="text-ink-900">${esc(f.roman)}: ${esc(isRed ? f.redTitle : f.blueTitle)}</strong>
+                  <span class="px-2 py-0.5 rounded font-bold uppercase border ${badge}">${side}</span>
+                </div>
+                ${note ? `<span class="font-serif text-ink-700">${esc(note)}</span>` : ''}
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <article class="book-card rounded-2xl p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-parchment-300">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-ink-900 text-parchment-50">
+                      Partie #${esc(game.number)}
+                    </span>
+                    <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-parchment-200 text-ink-800">
+                      Ära ${toRoman(game.era || 1)}
+                    </span>
+                    <span class="text-xs text-ink-600">${esc(game.date || '')}</span>
+                  </div>
+                  <h4 class="font-display text-base sm:text-lg font-bold text-ink-900 mt-1">
+                    ${esc(game.title || `Sitzung #${game.number}`)}
+                  </h4>
+                  <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                    <span class="text-[11px] font-semibold text-ink-600">Teilnehmer (${participants.length}):</span>
+                    ${participantBadges}
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" data-action="open-game-modal" data-game-id="${esc(game.id)}"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-parchment-200 hover:bg-parchment-300 text-ink-900 border border-parchment-400 cursor-pointer">
+                    Bearbeiten
+                  </button>
+                  <button type="button" data-action="delete-game" data-game-id="${esc(game.id)}"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-crimsonseal-100 hover:bg-red-200 text-crimsonseal-700 cursor-pointer">
+                    Löschen
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="subtle-card rounded-xl p-3">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-ink-600 block">Current Oath</span>
+                  <span class="font-display font-bold text-sm text-ink-900">${esc(game.oath || '-')}</span>
+                </div>
+                <div class="subtle-card rounded-xl p-3">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-ink-600 block">Winner &amp; Rolle</span>
+                  <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                    <span class="font-display font-bold text-sm text-ink-900">${winner ? esc(winner.name) : '-'}</span>
+                    ${game.winnerRole ? `<span class="px-2 py-0.5 rounded text-[11px] font-bold border ${winnerColor ? winnerColor.badge : 'bg-parchment-200 text-ink-800 border-parchment-400'}">${esc(game.winnerRole)}</span>` : ''}
+                  </div>
+                </div>
+                <div class="subtle-card rounded-xl p-3">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-ink-600 block">New Oath</span>
+                  <span class="font-display font-bold text-sm text-crimsonseal-700">${esc(game.newOath || '-')}</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                <div class="subtle-card rounded-xl p-3 space-y-1.5">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-goldleaf-700 block">Banner Holders</span>
+                  <p class="text-xs text-ink-800"><strong>The People's Favor:</strong> ${pfPlayer ? esc(pfPlayer.name) : 'Unbesetzt / Bank'}</p>
+                  <p class="text-xs text-ink-800"><strong>The Darkest Secret:</strong> ${dsPlayer ? esc(dsPlayer.name) : 'Unbesetzt / Bank'}</p>
+                  ${game.bannerNotes ? `<p class="font-serif text-xs text-ink-700 pt-1">${esc(game.bannerNotes)}</p>` : ''}
+                </div>
+                <div class="subtle-card rounded-xl p-3 space-y-1.5">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-goldleaf-700 block">Lineage Points (Partie)</span>
+                  <div class="flex flex-wrap gap-1.5">${lpTags}</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                <div class="subtle-card rounded-xl p-3">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-forestseal-700 block mb-1">Won Legacies</span>
+                  ${wonHtml ? `<ul class="list-disc pl-4 space-y-1">${wonHtml}</ul>` : `<p class="text-xs text-ink-500 italic">Keine gewonnenen Legacies</p>`}
+                </div>
+                <div class="subtle-card rounded-xl p-3">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-crimsonseal-700 block mb-1">Lost Legacies</span>
+                  ${lostHtml ? `<ul class="list-disc pl-4 space-y-1">${lostHtml}</ul>` : `<p class="text-xs text-ink-500 italic">Keine verlorenen Legacies</p>`}
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                <div class="subtle-card rounded-xl p-3 space-y-1.5">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-goldleaf-700 block">World Deck Suit-Änderungen</span>
+                  <div class="flex flex-wrap gap-1.5">${suitTags}</div>
+                </div>
+                <div class="subtle-card rounded-xl p-3 space-y-1.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-goldleaf-700">Veränderungen der Reichskarte</span>
+                    <span class="px-2 py-0.5 rounded text-[11px] font-semibold border ${mapMeta.badge}">${esc(mapMeta.label)}</span>
+                  </div>
+                  <p class="font-serif text-xs sm:text-sm text-ink-800">${esc(game.mapChange?.details || 'Keine weiteren Sites-Notizen.')}</p>
+                </div>
+              </div>
+
+              <div class="subtle-card rounded-xl p-3 space-y-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-goldleaf-700 block">Six Foundations (Stand am Ende der Partie)</span>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">${foundBoxes}</div>
+              </div>
+
+              ${game.notes ? `
+                <div class="p-3 rounded-xl bg-parchment-200/75 border border-parchment-300 font-serif text-xs sm:text-sm text-ink-800">
+                  <strong>Chronik-Notiz:</strong> ${esc(game.notes)}
+                </div>
+              ` : ''}
+            </article>
+          `;
+        }).join('');
+      }
+
+      // =====================================================================
+      // 7. MODALS & FORMULAR-LOGIK
+      // =====================================================================
+      function showModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+
+      function hideModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+
+      function syncOathSelects(currentOathVal, newOathVal, showNoticeIfAdjusted = false) {
+        const curSel = document.getElementById('field-current-oath');
+        const newSel = document.getElementById('field-new-oath');
+        const noticeEl = document.getElementById('oath-conflict-notice');
+
+        const validCur = OFFICIAL_OATHS.includes(currentOathVal) ? currentOathVal : OFFICIAL_OATHS[0];
+        let validNew = OFFICIAL_OATHS.includes(newOathVal) ? newOathVal : '';
+        let adjusted = false;
+
+        if (!validNew || validNew === validCur) {
+          validNew = OFFICIAL_OATHS.find(o => o !== validCur) || OFFICIAL_OATHS[1];
+          adjusted = Boolean(newOathVal && newOathVal === validCur);
+        }
+
+        curSel.innerHTML = OFFICIAL_OATHS.map(o =>
+          `<option value="${esc(o)}" ${o === validCur ? 'selected' : ''}>${esc(o)}</option>`
+        ).join('');
+
+        newSel.innerHTML = OFFICIAL_OATHS.map(o => {
+          const isDisabled = o === validCur;
+          return `<option value="${esc(o)}" ${o === validNew ? 'selected' : ''} ${isDisabled ? 'disabled' : ''}>${esc(o)}${isDisabled ? ' (aktueller Eid — gesperrt)' : ''}</option>`;
+        }).join('');
+
+        if (noticeEl) {
+          noticeEl.classList.toggle('hidden', !(showNoticeIfAdjusted && adjusted));
+        }
+      }
+
+      function renderEditorLegacyChips() {
+        const wonContainer = document.getElementById('won-legacies-chips');
+        const lostContainer = document.getElementById('lost-legacies-chips');
+
+        wonContainer.innerHTML = state.editorDraft.wonLegacies.length
+          ? state.editorDraft.wonLegacies.map((item, idx) => {
+              const pl = getPlayer(item.playerId);
+              return `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-forestseal-100 text-forestseal-700 border border-forestseal-600/30 text-xs font-semibold">
+                  <span>${esc(item.title)}${pl ? ` (${esc(pl.name)})` : ''}</span>
+                  <button type="button" data-action="remove-legacy-chip" data-kind="won" data-index="${idx}"
+                    class="ml-1 font-bold hover:text-ink-900 cursor-pointer">✕</button>
+                </span>
+              `;
+            }).join('')
+          : `<span class="text-xs text-ink-500 italic">Noch keine gewonnenen Legacies hinzugefügt.</span>`;
+
+        lostContainer.innerHTML = state.editorDraft.lostLegacies.length
+          ? state.editorDraft.lostLegacies.map((item, idx) => {
+              const pl = getPlayer(item.playerId);
+              return `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-crimsonseal-100 text-crimsonseal-700 border border-crimsonseal-600/30 text-xs font-semibold">
+                  <span>${esc(item.title)}${pl ? ` (${esc(pl.name)})` : ''}</span>
+                  <button type="button" data-action="remove-legacy-chip" data-kind="lost" data-index="${idx}"
+                    class="ml-1 font-bold hover:text-ink-900 cursor-pointer">✕</button>
+                </span>
+              `;
+            }).join('')
+          : `<span class="text-xs text-ink-500 italic">Noch keine verlorenen Legacies hinzugefügt.</span>`;
+      }
+
+      function renderEditorFoundations() {
+        const grid = document.getElementById('editor-foundations-grid');
+        grid.innerHTML = SIX_FOUNDATIONS.map(f => {
+          const side = normalizeSide(state.editorDraft.foundationsState[f.id] || 'blue');
+          const isRed = side === 'red';
+          const noteVal = state.editorDraft.foundationsNotes?.[f.id] || '';
+          const activeTitle = isRed ? f.redTitle : f.blueTitle;
+          const activeText = isRed ? f.redText : f.blueText;
+
+          return `
+            <div class="p-3 rounded-xl bg-white border ${isRed ? 'border-redfound-600/50' : 'border-bluefound-600/45'} space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-ink-600">${esc(f.roman)}</span>
+                  <h5 class="font-display text-xs sm:text-sm font-bold text-ink-900">${esc(f.name)}</h5>
+                </div>
+                <div class="inline-flex rounded-lg border border-parchment-400 overflow-hidden">
+                  <button type="button" data-action="toggle-editor-foundation" data-fid="${f.id}" data-side="blue"
+                    class="px-2.5 py-1 text-xs font-bold cursor-pointer transition ${!isRed ? 'bg-bluefound-600 text-white' : 'bg-parchment-50 text-ink-700 hover:bg-parchment-200'}">
+                    Blue
+                  </button>
+                  <button type="button" data-action="toggle-editor-foundation" data-fid="${f.id}" data-side="red"
+                    class="px-2.5 py-1 text-xs font-bold cursor-pointer transition ${isRed ? 'bg-redfound-600 text-white' : 'bg-parchment-50 text-ink-700 hover:bg-parchment-200'}">
+                    Red
+                  </button>
+                </div>
+              </div>
+              <div class="p-2 rounded-lg bg-parchment-50 border border-parchment-200 text-xs">
+                <strong class="${isRed ? 'text-redfound-700' : 'text-bluefound-700'}">${esc(activeTitle)}:</strong>
+                <span class="font-serif text-ink-800">${esc(activeText)}</span>
+              </div>
+              <input type="text" data-editor-fid-note="${f.id}" value="${esc(noteVal)}" placeholder="Optionale Notiz zu ${esc(f.roman)}..."
+                class="w-full px-2.5 py-1.5 rounded-lg bg-parchment-50 border border-parchment-300 font-serif text-xs" />
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderEditorParticipantsAndDependentFields() {
+        if (!state.chronicle) return;
+        const pool = state.chronicle.players || [];
+        const activeIds = state.editorDraft.participantIds.filter(id => pool.some(p => p.id === id));
+        state.editorDraft.participantIds = activeIds;
+        const activePlayers = activeIds.map(id => getPlayer(id)).filter(Boolean);
+        const nonActivePlayers = pool.filter(p => !activeIds.includes(p.id));
+
+        document.getElementById('editor-participants-count').textContent = `${activePlayers.length} ${activePlayers.length === 1 ? 'Spieler' : 'Spieler'}`;
+
+        const listEl = document.getElementById('editor-participants-list');
+        listEl.innerHTML = activePlayers.length
+          ? activePlayers.map(p => {
+              const col = getColorMeta(p.color);
+              return `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border ${col.badge}">
+                  <span class="w-2 h-2 rounded-full ${col.dot}"></span>
+                  <span>${esc(p.name)}</span>
+                  <button type="button" data-action="remove-game-participant" data-player-id="${esc(p.id)}"
+                    class="ml-1 px-1 rounded hover:bg-black/10 text-ink-900 font-extrabold cursor-pointer"
+                    title="Spieler aus dieser Partie entfernen">✕</button>
+                </span>
+              `;
+            }).join('')
+          : `<span class="text-xs text-crimsonseal-700 font-semibold">Bitte mindestens einen teilnehmenden Spieler auswählen.</span>`;
+
+        const knownBox = document.getElementById('editor-known-players-box');
+        const knownList = document.getElementById('editor-known-players-list');
+        if (nonActivePlayers.length > 0) {
+          knownBox.classList.remove('hidden');
+          knownList.innerHTML = nonActivePlayers.map(p => {
+            const col = getColorMeta(p.color);
+            return `
+              <button type="button" data-action="add-game-participant-existing" data-player-id="${esc(p.id)}"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white hover:bg-parchment-200 text-ink-900 border border-parchment-400 cursor-pointer">
+                <span class="w-2 h-2 rounded-full ${col.dot}"></span>
+                <span>+ ${esc(p.name)}</span>
+              </button>
+            `;
+          }).join('');
+        } else {
+          knownBox.classList.add('hidden');
+          knownList.innerHTML = '';
+        }
+
+        const prevWinner = document.getElementById('field-winner-id').value;
+        const prevPF = document.getElementById('field-peoples-favor').value;
+        const prevDS = document.getElementById('field-darkest-secret').value;
+        const prevWonLegPlayer = document.getElementById('won-legacy-player-select').value;
+        const prevLostLegPlayer = document.getElementById('lost-legacy-player-select').value;
+
+        const playerOptions = activePlayers.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+        const optionalPlayerOptions = `<option value="">— Niemand / Bank —</option>` + playerOptions;
+
+        const winnerSel = document.getElementById('field-winner-id');
+        const pfSel = document.getElementById('field-peoples-favor');
+        const dsSel = document.getElementById('field-darkest-secret');
+        const wonLegSel = document.getElementById('won-legacy-player-select');
+        const lostLegSel = document.getElementById('lost-legacy-player-select');
+
+        winnerSel.innerHTML = playerOptions;
+        pfSel.innerHTML = optionalPlayerOptions;
+        dsSel.innerHTML = optionalPlayerOptions;
+        wonLegSel.innerHTML = playerOptions;
+        lostLegSel.innerHTML = playerOptions;
+
+        winnerSel.value = activeIds.includes(prevWinner) ? prevWinner : (activeIds[0] || '');
+        pfSel.value = activeIds.includes(prevPF) ? prevPF : '';
+        dsSel.value = activeIds.includes(prevDS) ? prevDS : '';
+        wonLegSel.value = activeIds.includes(prevWonLegPlayer) ? prevWonLegPlayer : (activeIds[0] || '');
+        lostLegSel.value = activeIds.includes(prevLostLegPlayer) ? prevLostLegPlayer : (activeIds[0] || '');
+
+        document.querySelectorAll('[data-editor-lp]').forEach(inp => {
+          state.editorDraft.lineageValues[inp.dataset.editorLp] = Number(inp.value || 0);
+        });
+
+        document.getElementById('editor-lineage-grid').innerHTML = activePlayers.map(p => {
+          const col = getColorMeta(p.color);
+          const curVal = Number(state.editorDraft.lineageValues[p.id] || 0);
+          return `
+            <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-parchment-300">
+              <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-900 truncate">
+                <span class="w-2 h-2 rounded-full ${col.dot} shrink-0"></span>
+                ${esc(p.name)}
+              </span>
+              <input type="number" step="1" data-editor-lp="${esc(p.id)}" value="${curVal}"
+                class="w-16 px-2 py-1 rounded bg-parchment-50 border border-parchment-400 text-xs font-bold text-right" />
+            </div>
+          `;
+        }).join('');
+      }
+
+      function openGameModal(gameId) {
+        if (!state.chronicle) return;
+        const c = state.chronicle;
+        const existing = gameId ? (c.games || []).find(g => g.id === gameId) : null;
+
+        document.getElementById('editor-new-player-color').innerHTML = HERALDIC_COLORS.map(col =>
+          `<option value="${col.id}">${esc(col.label)}</option>`
+        ).join('');
+        document.getElementById('editor-new-player-name').value = '';
+
+        document.getElementById('editor-suits-grid').innerHTML = WORLD_SUITS.map(s => `
+          <div class="bg-white p-2.5 rounded-xl border ${s.cardBorder} ${s.accentBg} flex items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded-md text-xs font-bold border ${s.tag}">${esc(s.label)}</span>
+            <div class="flex items-center gap-1">
+              <button type="button" data-action="step-suit" data-suit="${s.id}" data-step="-1"
+                class="w-7 h-7 rounded bg-parchment-200 hover:bg-parchment-300 text-ink-900 font-bold text-sm cursor-pointer">
+                −
+              </button>
+              <input type="number" step="1" data-editor-suit="${s.id}" value="0"
+                class="w-14 px-1.5 py-1 rounded bg-white border border-parchment-400 text-xs font-bold text-center" />
+              <button type="button" data-action="step-suit" data-suit="${s.id}" data-step="1"
+                class="w-7 h-7 rounded bg-parchment-200 hover:bg-parchment-300 text-ink-900 font-bold text-sm cursor-pointer">
+                +
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        const eraData = computeEraData(c, 'CURRENT');
+        const activeChips = [];
+        (c.players || []).forEach(p => {
+          (eraData.activeLegaciesMap[p.id] || new Map()).forEach(leg => {
+            activeChips.push({ title: leg.title, playerId: p.id, playerName: p.name });
+          });
+        });
+
+        const quickPickBox = document.getElementById('active-legacies-quickpick');
+        if (activeChips.length) {
+          quickPickBox.innerHTML = `
+            <p class="text-[11px] font-semibold text-ink-600">Aktive Legacies als verloren markieren:</p>
+            <div class="flex flex-wrap gap-1.5">
+              ${activeChips.map(ac => `
+                <button type="button" data-action="quickpick-lost-legacy" data-title="${esc(ac.title)}" data-player-id="${esc(ac.playerId)}"
+                  class="px-2 py-1 rounded text-[11px] font-semibold bg-parchment-200 hover:bg-crimsonseal-100 text-ink-900 hover:text-crimsonseal-700 border border-parchment-400 cursor-pointer">
+                  − ${esc(ac.title)} (${esc(ac.playerName)})
+                </button>
+              `).join('')}
+            </div>
+          `;
+        } else {
+          quickPickBox.innerHTML = '';
+        }
+
+        if (existing) {
+          const partIds = getGameParticipantIds(existing, c);
+          state.editorDraft.participantIds = [...partIds];
+          state.editorDraft.lineageValues = { ...(existing.lineagePoints || {}) };
+
+          document.getElementById('game-modal-heading').textContent = `Partie #${existing.number} bearbeiten`;
+          document.getElementById('field-game-id').value = existing.id;
+          document.getElementById('field-game-number').value = existing.number;
+          document.getElementById('field-game-era').value = existing.era || c.currentEra || 1;
+          document.getElementById('field-game-date').value = existing.date || new Date().toISOString().slice(0, 10);
+          document.getElementById('field-game-title').value = existing.title || '';
+
+          syncOathSelects(existing.oath, existing.newOath, false);
+          renderEditorParticipantsAndDependentFields();
+
+          document.getElementById('field-winner-id').value = existing.winnerId || (partIds[0] || '');
+          document.getElementById('field-winner-role').value = existing.winnerRole || 'Chancellor';
+          document.getElementById('field-peoples-favor').value = existing.peoplesFavorId || '';
+          document.getElementById('field-darkest-secret').value = existing.darkestSecretId || '';
+          document.getElementById('field-banner-notes').value = existing.bannerNotes || '';
+          document.getElementById('field-map-status').value = existing.mapChange?.status || 'KNOWN';
+          document.getElementById('field-map-details').value = existing.mapChange?.details || '';
+          document.getElementById('field-game-notes').value = existing.notes || '';
+
+          WORLD_SUITS.forEach(s => {
+            const inp = document.querySelector(`[data-editor-suit="${s.id}"]`);
+            if (inp) inp.value = Number(existing.worldDeckSuits?.[s.id] || 0);
+          });
+
+          state.editorDraft.wonLegacies = (existing.wonLegacies || []).map(x => ({ ...x }));
+          state.editorDraft.lostLegacies = (existing.lostLegacies || []).map(x => ({ ...x }));
+          state.editorDraft.foundationsState = createDefaultFoundationsMap('blue');
+          SIX_FOUNDATIONS.forEach(f => {
+            state.editorDraft.foundationsState[f.id] = normalizeSide(existing.foundationsState?.[f.id] || 'blue');
+          });
+          state.editorDraft.foundationsNotes = { ...(existing.foundationsNotes || {}) };
+        } else {
+          const sorted = [...(c.games || [])].sort((a, b) => Number(a.number || 0) - Number(b.number || 0));
+          const lastGame = sorted[sorted.length - 1];
+          const nextNum = lastGame ? Number(lastGame.number) + 1 : 1;
+          const startOath = lastGame?.newOath || OFFICIAL_OATHS[0];
+          const nextOath = OFFICIAL_OATHS.find(o => o !== startOath) || OFFICIAL_OATHS[1];
+          const defaultPartIds = getDefaultRosterForNextSession(c, c.currentEra || 1);
+
+          state.editorDraft.participantIds = [...defaultPartIds];
+          state.editorDraft.lineageValues = {};
+
+          document.getElementById('game-modal-heading').textContent = 'Neue Partie eintragen';
+          document.getElementById('field-game-id').value = '';
+          document.getElementById('field-game-number').value = nextNum;
+          document.getElementById('field-game-era').value = c.currentEra || 1;
+          document.getElementById('field-game-date').value = new Date().toISOString().slice(0, 10);
+          document.getElementById('field-game-title').value = '';
+
+          syncOathSelects(startOath, nextOath, false);
+          renderEditorParticipantsAndDependentFields();
+
+          document.getElementById('field-winner-id').value = defaultPartIds[0] || '';
+          document.getElementById('field-winner-role').value = 'Chancellor';
+          document.getElementById('field-peoples-favor').value = defaultPartIds.includes(lastGame?.peoplesFavorId) ? lastGame.peoplesFavorId : '';
+          document.getElementById('field-darkest-secret').value = defaultPartIds.includes(lastGame?.darkestSecretId) ? lastGame.darkestSecretId : '';
+          document.getElementById('field-banner-notes').value = '';
+          document.getElementById('field-map-status').value = 'KNOWN';
+          document.getElementById('field-map-details').value = '';
+          document.getElementById('field-game-notes').value = '';
+
+          state.editorDraft.wonLegacies = [];
+          state.editorDraft.lostLegacies = [];
+          state.editorDraft.foundationsState = createDefaultFoundationsMap('blue');
+          SIX_FOUNDATIONS.forEach(f => {
+            state.editorDraft.foundationsState[f.id] = normalizeSide(eraData.foundationsInfo[f.id]?.side || 'blue');
+          });
+          state.editorDraft.foundationsNotes = {};
+        }
+
+        renderEditorLegacyChips();
+        renderEditorFoundations();
+        showModal('modal-game');
+      }
+
+      function saveGameFromForm() {
+        if (!state.chronicle) return;
+        const participantIds = [...state.editorDraft.participantIds];
+        if (participantIds.length === 0) {
+          showToast('Bitte mindestens einen teilnehmenden Spieler auswählen.', 'warn');
+          return;
+        }
+
+        const oath = document.getElementById('field-current-oath').value;
+        const newOath = document.getElementById('field-new-oath').value;
+
+        if (!oath || !newOath || oath === newOath) {
+          syncOathSelects(oath, '', true);
+          showToast('New Oath muss sich vom Current Oath unterscheiden.', 'warn');
+          return;
+        }
+
+        const editId = document.getElementById('field-game-id').value;
+        const number = Math.max(1, Number(document.getElementById('field-game-number').value || 1));
+        const era = Math.max(1, Number(document.getElementById('field-game-era').value || 1));
+        const date = document.getElementById('field-game-date').value;
+        const title = document.getElementById('field-game-title').value.trim();
+        const winnerId = document.getElementById('field-winner-id').value;
+        const winnerRole = document.getElementById('field-winner-role').value;
+        const peoplesFavorId = document.getElementById('field-peoples-favor').value;
+        const darkestSecretId = document.getElementById('field-darkest-secret').value;
+        const bannerNotes = document.getElementById('field-banner-notes').value.trim();
+        const mapStatus = document.getElementById('field-map-status').value;
+        const mapDetails = document.getElementById('field-map-details').value.trim();
+        const notes = document.getElementById('field-game-notes').value.trim();
+
+        const lineagePoints = {};
+        participantIds.forEach(pid => {
+          const inp = document.querySelector(`[data-editor-lp="${pid}"]`);
+          lineagePoints[pid] = Number(inp?.value || 0);
+        });
+
+        const worldDeckSuits = {};
+        document.querySelectorAll('[data-editor-suit]').forEach(inp => {
+          worldDeckSuits[inp.dataset.editorSuit] = Number(inp.value || 0);
+        });
+
+        const foundationsState = {};
+        const foundationsNotes = {};
+        SIX_FOUNDATIONS.forEach(f => {
+          foundationsState[f.id] = normalizeSide(state.editorDraft.foundationsState[f.id] || 'blue');
+          const noteInp = document.querySelector(`[data-editor-fid-note="${f.id}"]`);
+          const txt = (noteInp?.value || '').trim();
+          if (txt) foundationsNotes[f.id] = txt;
+        });
+
+        const gameRecord = {
+          id: editId || ('g_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5)),
+          number,
+          era,
+          date,
+          title,
+          participantIds,
+          oath,
+          newOath,
+          winnerId,
+          winnerRole,
+          peoplesFavorId,
+          darkestSecretId,
+          bannerNotes,
+          wonLegacies: state.editorDraft.wonLegacies.map(x => ({ ...x })),
+          lostLegacies: state.editorDraft.lostLegacies.map(x => ({ ...x })),
+          lineagePoints,
+          worldDeckSuits,
+          mapChange: { status: mapStatus, details: mapDetails },
+          foundationsState,
+          foundationsNotes,
+          notes
+        };
+
+        const games = state.chronicle.games || [];
+        const existingIndex = games.findIndex(g => g.id === gameRecord.id);
+        if (existingIndex >= 0) {
+          games[existingIndex] = gameRecord;
+        } else {
+          games.push(gameRecord);
+        }
+        state.chronicle.games = games;
+        if (era > Number(state.chronicle.currentEra || 1)) {
+          state.chronicle.currentEra = era;
+        }
+
+        state.selectedChartStepIndex = null;
+        hideModal('modal-game');
+        persistChronicle(state.chronicle, true);
+      }
+
+      function addNewPlayerRowToModal(defaultName = '', defaultColor = 'crimson') {
+        const container = document.getElementById('new-chronicle-players-container');
+        const idx = container.children.length + 1;
+        const opts = HERALDIC_COLORS.map(c =>
+          `<option value="${c.id}" ${c.id === defaultColor ? 'selected' : ''}>${esc(c.label)}</option>`
+        ).join('');
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2';
+        row.innerHTML = `
+          <input type="text" value="${esc(defaultName || 'Spieler ' + idx)}" required placeholder="Name / Haus"
+            class="new-chron-player-name flex-1 px-3 py-1.5 rounded-lg bg-white border border-parchment-400 text-sm" />
+          <select class="new-chron-player-color px-2.5 py-1.5 rounded-lg bg-white border border-parchment-400 text-xs font-semibold">
+            ${opts}
+          </select>
+          <button type="button" data-action="remove-new-player-row"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-crimsonseal-700 hover:bg-crimsonseal-100 cursor-pointer">
+            ✕
+          </button>
+        `;
+        container.appendChild(row);
+      }
+
+      function openShareModal(mode = 'all') {
+        const shareBox = document.getElementById('share-current-box');
+        if (state.chronicle) {
+          shareBox.classList.remove('hidden');
+          document.getElementById('modal-share-code-text').textContent = state.chronicle.code;
+        } else {
+          shareBox.classList.add('hidden');
+        }
+
+        document.getElementById('input-join-code').value = '';
+        const playersBox = document.getElementById('new-chronicle-players-container');
+        playersBox.innerHTML = '';
+        addNewPlayerRowToModal('Spieler 1', 'crimson');
+        addNewPlayerRowToModal('Spieler 2', 'forest');
+        addNewPlayerRowToModal('Spieler 3', 'gold');
+
+        showModal('modal-share');
+        if (mode === 'join') {
+          setTimeout(() => document.getElementById('input-join-code')?.focus(), 50);
+        } else if (mode === 'create') {
+          setTimeout(() => document.getElementById('input-new-chronicle-title')?.focus(), 50);
+        }
+      }
+
+      function renderSetupFoundations() {
+        const grid = document.getElementById('setup-foundations-grid');
+        grid.innerHTML = SIX_FOUNDATIONS.map(f => {
+          const side = normalizeSide(state.setupDraft.foundationsState[f.id] || 'blue');
+          const isRed = side === 'red';
+          return `
+            <div class="subtle-card rounded-xl p-3.5 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-ink-600">${esc(f.roman)}</span>
+                  <h5 class="font-display text-sm font-bold text-ink-900">${esc(f.name)}</h5>
+                </div>
+                <div class="inline-flex rounded-lg border border-parchment-400 overflow-hidden shrink-0">
+                  <button type="button" data-action="toggle-setup-foundation" data-fid="${f.id}" data-side="blue"
+                    class="px-2.5 py-1 text-xs font-bold cursor-pointer ${!isRed ? 'bg-bluefound-600 text-white' : 'bg-parchment-50 text-ink-700 hover:bg-parchment-200'}">
+                    Blue
+                  </button>
+                  <button type="button" data-action="toggle-setup-foundation" data-fid="${f.id}" data-side="red"
+                    class="px-2.5 py-1 text-xs font-bold cursor-pointer ${isRed ? 'bg-redfound-600 text-white' : 'bg-parchment-50 text-ink-700 hover:bg-parchment-200'}">
+                    Red
+                  </button>
+                </div>
+              </div>
+              <p class="text-xs text-ink-800">
+                <strong class="${isRed ? 'text-redfound-700' : 'text-bluefound-700'}">${esc(isRed ? f.redTitle : f.blueTitle)}:</strong>
+                <span class="font-serif">${esc(isRed ? f.redText : f.blueText)}</span>
+              </p>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function openSetupModal() {
+        if (!state.chronicle) return;
+        const eraData = computeEraData(state.chronicle, state.eraFilter);
+        const targetEra = String(eraData.targetEra || state.chronicle.currentEra || 1);
+        document.getElementById('setup-target-era').value = targetEra;
+        document.getElementById('setup-modal-heading').textContent = `Ära Start-Setup — Ära ${toRoman(targetEra)}`;
+
+        const existingSuits = state.chronicle.eraStartingSuits?.[targetEra] || createDefaultSuitMap(0);
+        document.getElementById('setup-suits-grid').innerHTML = WORLD_SUITS.map(s => `
+          <div class="bg-white p-2.5 rounded-xl border ${s.cardBorder} ${s.accentBg} space-y-1.5">
+            <span class="block px-2 py-0.5 rounded text-xs font-bold text-center border ${s.tag}">${esc(s.label)}</span>
+            <input type="number" step="1" data-setup-suit="${s.id}" value="${Number(existingSuits[s.id] || 0)}"
+              class="w-full px-2 py-1 rounded bg-parchment-50 border border-parchment-400 text-xs font-bold text-center" />
+          </div>
+        `).join('');
+
+        const existingFound = state.chronicle.eraStartingFoundations?.[targetEra] || createDefaultFoundationsMap('blue');
+        state.setupDraft.foundationsState = createDefaultFoundationsMap('blue');
+        SIX_FOUNDATIONS.forEach(f => {
+          state.setupDraft.foundationsState[f.id] = normalizeSide(existingFound[f.id] || 'blue');
+        });
+
+        renderSetupFoundations();
+        showModal('modal-setup');
+      }
+
+      function renderNewEraParticipants() {
+        if (!state.chronicle) return;
+        const pool = state.chronicle.players || [];
+        const activeIds = state.newEraDraft.participantIds.filter(id => pool.some(p => p.id === id));
+        state.newEraDraft.participantIds = activeIds;
+        const activePlayers = activeIds.map(id => getPlayer(id)).filter(Boolean);
+        const nonActivePlayers = pool.filter(p => !activeIds.includes(p.id));
+
+        document.getElementById('new-era-participants-count').textContent = `${activePlayers.length} ${activePlayers.length === 1 ? 'Spieler' : 'Spieler'}`;
+
+        const listEl = document.getElementById('new-era-participants-list');
+        listEl.innerHTML = activePlayers.length
+          ? activePlayers.map(p => {
+              const col = getColorMeta(p.color);
+              return `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border ${col.badge}">
+                  <span class="w-2 h-2 rounded-full ${col.dot}"></span>
+                  <span>${esc(p.name)}</span>
+                  <button type="button" data-action="remove-new-era-participant" data-player-id="${esc(p.id)}"
+                    class="ml-1 px-1 rounded hover:bg-black/10 text-ink-900 font-extrabold cursor-pointer"
+                    title="Spieler aus dieser Ära entfernen">✕</button>
+                </span>
+              `;
+            }).join('')
+          : `<span class="text-xs text-crimsonseal-700 font-semibold">Bitte mindestens einen Spieler für die neue Ära wählen.</span>`;
+
+        const knownBox = document.getElementById('new-era-known-players-box');
+        const knownList = document.getElementById('new-era-known-players-list');
+        if (nonActivePlayers.length > 0) {
+          knownBox.classList.remove('hidden');
+          knownList.innerHTML = nonActivePlayers.map(p => {
+            const col = getColorMeta(p.color);
+            return `
+              <button type="button" data-action="add-new-era-participant-existing" data-player-id="${esc(p.id)}"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white hover:bg-parchment-200 text-ink-900 border border-parchment-400 cursor-pointer">
+                <span class="w-2 h-2 rounded-full ${col.dot}"></span>
+                <span>+ ${esc(p.name)}</span>
+              </button>
+            `;
+          }).join('');
+        } else {
+          knownBox.classList.add('hidden');
+          knownList.innerHTML = '';
+        }
+      }
+
+      function openNewEraModal() {
+        if (!state.chronicle) return;
+        const nextNum = Number(state.chronicle.currentEra || 1) + 1;
+        document.getElementById('input-next-era-name').value = `Zeitalter ${toRoman(nextNum)}`;
+        document.getElementById('new-era-player-color').innerHTML = HERALDIC_COLORS.map(col =>
+          `<option value="${col.id}">${esc(col.label)}</option>`
+        ).join('');
+        document.getElementById('new-era-player-name').value = '';
+
+        // Standard: Spieler der letzten Partie übernehmen
+        state.newEraDraft.participantIds = [...getDefaultRosterForNextSession(state.chronicle, null)];
+        renderNewEraParticipants();
+        showModal('modal-new-era');
+      }
+
+      function exportCurrentChronicleJson() {
+        const target = state.chronicle || createDemoChronicle();
+        const jsonStr = JSON.stringify(target, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `oath-chronicle-${target.code || 'export'}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Chronik als JSON-Datei exportiert.', 'success');
+      }
+
+      // =====================================================================
+      // 8. ZENTRALE EVENT-DELEGATION (CLICK, CHANGE, INPUT, SUBMIT)
+      // =====================================================================
+      document.addEventListener('click', function (event) {
+        const backdrop = event.target.closest('[data-modal-backdrop]');
+        if (backdrop && event.target === backdrop) {
+          hideModal(backdrop.dataset.modalBackdrop);
+          return;
+        }
+
+        const btn = event.target.closest('[data-action]');
+        if (!btn) return;
+
+        const action = btn.dataset.action;
+
+        if (action === 'go-home') {
+          state.view = 'landing';
+          renderAll();
+          return;
+        }
+
+        if (action === 'go-chronicle') {
+          if (state.chronicle) {
+            state.view = 'chronicle';
+            renderAll();
+          }
+          return;
+        }
+
+        if (action === 'open-demo') {
+          let demo = loadChronicleFromStorage('SLV842');
+          if (!demo) {
+            demo = createDemoChronicle();
+          }
+          state.eraFilter = 'CURRENT';
+          state.selectedChartStepIndex = null;
+          state.view = 'chronicle';
+          persistChronicle(demo, false);
+          showToast('Beispiel-Chronik „Chroniken der Silbernen Mark“ geöffnet.', 'success');
+          return;
+        }
+
+        if (action === 'open-saved-chronicle') {
+          const code = btn.dataset.code;
+          const doc = loadChronicleFromStorage(code);
+          if (doc) {
+            state.activeCode = doc.code;
+            state.chronicle = doc;
+            state.eraFilter = 'CURRENT';
+            state.selectedChartStepIndex = null;
+            state.view = 'chronicle';
+            renderAll();
+            showToast(`Chronik „${doc.title}“ geöffnet.`, 'success');
+          }
+          return;
+        }
+
+        if (action === 'set-suit-view') {
+          state.suitViewMode = btn.dataset.viewMode === 'chart' ? 'chart' : 'table';
+          renderSuitEvolutionSection(state.lastEvolutionSteps);
+          return;
+        }
+
+        if (action === 'toggle-chart-suit') {
+          const suitId = btn.dataset.suit;
+          if (suitId) {
+            if (state.hiddenChartSuits.has(suitId)) {
+              state.hiddenChartSuits.delete(suitId);
+            } else {
+              state.hiddenChartSuits.add(suitId);
+            }
+            renderSuitEvolutionChart(state.lastEvolutionSteps);
+          }
+          return;
+        }
+
+        if (action === 'reset-chart-suits') {
+          state.hiddenChartSuits.clear();
+          renderSuitEvolutionChart(state.lastEvolutionSteps);
+          return;
+        }
+
+        if (action === 'select-chart-step') {
+          const idx = Number(btn.dataset.stepIndex);
+          if (!Number.isNaN(idx)) {
+            state.selectedChartStepIndex = idx;
+            renderSuitEvolutionChart(state.lastEvolutionSteps);
+          }
+          return;
+        }
+
+        if (action === 'open-share-modal') {
+          openShareModal(btn.dataset.mode || 'all');
+          return;
+        }
+
+        if (action === 'close-modal') {
+          hideModal(btn.dataset.modalId);
+          return;
+        }
+
+        if (action === 'copy-code') {
+          const code = state.chronicle?.code || state.activeCode || 'SLV842';
+          copyTextSafe(code, `Chronicle-Code ${code} kopiert.`);
+          return;
+        }
+
+        if (action === 'copy-share-link') {
+          const code = state.chronicle?.code || state.activeCode || 'SLV842';
+          const base = window.location.href.split('#')[0];
+          copyTextSafe(`${base}#chronicle=${encodeURIComponent(code)}`, 'Share-Link in die Zwischenablage kopiert.');
+          return;
+        }
+
+        if (action === 'trigger-import') {
+          const fileInput = document.getElementById('json-import-file');
+          if (fileInput) {
+            fileInput.value = '';
+            fileInput.click();
+          }
+          return;
+        }
+
+        if (action === 'export-json') {
+          exportCurrentChronicleJson();
+          return;
+        }
+
+        if (action === 'join-by-code') {
+          const rawCode = document.getElementById('input-join-code').value.trim().toUpperCase();
+          if (!rawCode) {
+            showToast('Bitte einen 6-stelligen Chronicle-Code eingeben.', 'warn');
+            return;
+          }
+          let found = loadChronicleFromStorage(rawCode);
+          if (!found && rawCode === 'SLV842') {
+            found = createDemoChronicle();
+          }
+          if (found) {
+            state.eraFilter = 'CURRENT';
+            state.selectedChartStepIndex = null;
+            state.view = 'chronicle';
+            hideModal('modal-share');
+            persistChronicle(found, false);
+            showToast(`Chronik ${rawCode} geladen.`, 'success');
+          } else {
+            showToast(`Kein Eintrag für Code ${rawCode} gefunden. Nutze JSON-Import oder erstelle eine neue Chronik.`, 'warn');
+          }
+          return;
+        }
+
+        if (action === 'add-new-player-row') {
+          addNewPlayerRowToModal('', 'blue');
+          return;
+        }
+
+        if (action === 'remove-new-player-row') {
+          const row = btn.parentElement;
+          if (row && row.parentElement && row.parentElement.children.length > 1) {
+            row.remove();
+          } else {
+            showToast('Mindestens ein Spieler ist erforderlich.', 'warn');
+          }
+          return;
+        }
+
+        if (action === 'open-game-modal') {
+          openGameModal(btn.dataset.gameId || null);
+          return;
+        }
+
+        if (action === 'delete-game') {
+          const gid = btn.dataset.gameId;
+          if (!state.chronicle || !gid) return;
+          state.chronicle.games = (state.chronicle.games || []).filter(g => g.id !== gid);
+          state.selectedChartStepIndex = null;
+          persistChronicle(state.chronicle, false);
+          showToast('Partie aus der Chronik entfernt.', 'info');
+          return;
+        }
+
+        if (action === 'remove-game-participant') {
+          const pid = btn.dataset.playerId;
+          if (state.editorDraft.participantIds.length <= 1) {
+            showToast('Mindestens ein teilnehmender Spieler muss in der Partie bleiben.', 'warn');
+            return;
+          }
+          state.editorDraft.participantIds = state.editorDraft.participantIds.filter(id => id !== pid);
+          renderEditorParticipantsAndDependentFields();
+          return;
+        }
+
+        if (action === 'add-game-participant-existing') {
+          const pid = btn.dataset.playerId;
+          if (pid && !state.editorDraft.participantIds.includes(pid)) {
+            state.editorDraft.participantIds.push(pid);
+            renderEditorParticipantsAndDependentFields();
+          }
+          return;
+        }
+
+        if (action === 'add-game-participant-new') {
+          const nameInp = document.getElementById('editor-new-player-name');
+          const colorSel = document.getElementById('editor-new-player-color');
+          const nameVal = (nameInp?.value || '').trim();
+          if (!nameVal) {
+            showToast('Bitte einen Spielernamen eingeben.', 'warn');
+            return;
+          }
+          const playerObj = registerOrFindChroniclePlayer(nameVal, colorSel?.value || 'crimson');
+          if (playerObj && !state.editorDraft.participantIds.includes(playerObj.id)) {
+            state.editorDraft.participantIds.push(playerObj.id);
+          }
+          nameInp.value = '';
+          renderEditorParticipantsAndDependentFields();
+          showToast(`${playerObj.name} zur Partie hinzugefügt.`, 'success');
+          return;
+        }
+
+        if (action === 'remove-new-era-participant') {
+          const pid = btn.dataset.playerId;
+          if (state.newEraDraft.participantIds.length <= 1) {
+            showToast('Mindestens ein Spieler muss für die neue Ära ausgewählt sein.', 'warn');
+            return;
+          }
+          state.newEraDraft.participantIds = state.newEraDraft.participantIds.filter(id => id !== pid);
+          renderNewEraParticipants();
+          return;
+        }
+
+        if (action === 'add-new-era-participant-existing') {
+          const pid = btn.dataset.playerId;
+          if (pid && !state.newEraDraft.participantIds.includes(pid)) {
+            state.newEraDraft.participantIds.push(pid);
+            renderNewEraParticipants();
+          }
+          return;
+        }
+
+        if (action === 'add-new-era-participant-new') {
+          const nameInp = document.getElementById('new-era-player-name');
+          const colorSel = document.getElementById('new-era-player-color');
+          const nameVal = (nameInp?.value || '').trim();
+          if (!nameVal) {
+            showToast('Bitte einen Spielernamen eingeben.', 'warn');
+            return;
+          }
+          const playerObj = registerOrFindChroniclePlayer(nameVal, colorSel?.value || 'crimson');
+          if (playerObj && !state.newEraDraft.participantIds.includes(playerObj.id)) {
+            state.newEraDraft.participantIds.push(playerObj.id);
+          }
+          nameInp.value = '';
+          renderNewEraParticipants();
+          showToast(`${playerObj.name} für die neue Ära vorgemerkt.`, 'success');
+          return;
+        }
+
+        if (action === 'add-legacy-chip') {
+          const kind = btn.dataset.kind;
+          const titleInp = document.getElementById(kind === 'won' ? 'won-legacy-title-input' : 'lost-legacy-title-input');
+          const playerSel = document.getElementById(kind === 'won' ? 'won-legacy-player-select' : 'lost-legacy-player-select');
+          const noteInp = document.getElementById(kind === 'won' ? 'won-legacy-note-input' : 'lost-legacy-note-input');
+
+          const title = (titleInp?.value || '').trim();
+          if (!title) {
+            showToast('Bitte den Namen der Legacy-Karte eingeben.', 'warn');
+            return;
+          }
+          const entry = {
+            title,
+            playerId: playerSel?.value || '',
+            note: (noteInp?.value || '').trim()
+          };
+          if (kind === 'won') {
+            state.editorDraft.wonLegacies.push(entry);
+          } else {
+            state.editorDraft.lostLegacies.push(entry);
+          }
+          titleInp.value = '';
+          noteInp.value = '';
+          renderEditorLegacyChips();
+          return;
+        }
+
+        if (action === 'quickpick-lost-legacy') {
+          const title = btn.dataset.title || '';
+          const playerId = btn.dataset.playerId || '';
+          if (title) {
+            state.editorDraft.lostLegacies.push({
+              title,
+              playerId,
+              note: 'Im Spielverlauf verloren'
+            });
+            renderEditorLegacyChips();
+          }
+          return;
+        }
+
+        if (action === 'remove-legacy-chip') {
+          const kind = btn.dataset.kind;
+          const idx = Number(btn.dataset.index);
+          if (kind === 'won') {
+            state.editorDraft.wonLegacies.splice(idx, 1);
+          } else {
+            state.editorDraft.lostLegacies.splice(idx, 1);
+          }
+          renderEditorLegacyChips();
+          return;
+        }
+
+        if (action === 'step-suit') {
+          const suitId = btn.dataset.suit;
+          const delta = Number(btn.dataset.step || 0);
+          const inp = document.querySelector(`[data-editor-suit="${suitId}"]`);
+          if (inp) {
+            inp.value = String(Number(inp.value || 0) + delta);
+          }
+          return;
+        }
+
+        if (action === 'toggle-editor-foundation') {
+          const fid = btn.dataset.fid;
+          const side = normalizeSide(btn.dataset.side);
+          SIX_FOUNDATIONS.forEach(f => {
+            const noteInp = document.querySelector(`[data-editor-fid-note="${f.id}"]`);
+            if (noteInp) {
+              state.editorDraft.foundationsNotes[f.id] = noteInp.value;
+            }
+          });
+          state.editorDraft.foundationsState[fid] = side;
+          renderEditorFoundations();
+          return;
+        }
+
+        if (action === 'open-setup-modal') {
+          openSetupModal();
+          return;
+        }
+
+        if (action === 'toggle-setup-foundation') {
+          const fid = btn.dataset.fid;
+          const side = normalizeSide(btn.dataset.side);
+          state.setupDraft.foundationsState[fid] = side;
+          renderSetupFoundations();
+          return;
+        }
+
+        if (action === 'open-new-era-modal') {
+          openNewEraModal();
+          return;
+        }
+      });
+
+      document.addEventListener('input', function (event) {
+        const target = event.target;
+        if (target && target.dataset && target.dataset.editorFidNote) {
+          state.editorDraft.foundationsNotes = state.editorDraft.foundationsNotes || {};
+          state.editorDraft.foundationsNotes[target.dataset.editorFidNote] = target.value;
+        }
+      });
+
+      document.addEventListener('change', function (event) {
+        const target = event.target;
+
+        if (target.id === 'era-selector') {
+          state.eraFilter = target.value || 'CURRENT';
+          state.selectedChartStepIndex = null;
+          renderAll();
+          return;
+        }
+
+        if (target.id === 'field-current-oath') {
+          const curVal = target.value;
+          const newVal = document.getElementById('field-new-oath').value;
+          syncOathSelects(curVal, newVal, true);
+          return;
+        }
+
+        if (target.id === 'field-new-oath') {
+          const curVal = document.getElementById('field-current-oath').value;
+          const newVal = target.value;
+          syncOathSelects(curVal, newVal, true);
+          return;
+        }
+
+        if (target.id === 'json-import-file') {
+          const file = target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (e) {
+            try {
+              const parsed = JSON.parse(String(e.target?.result || ''));
+              if (!parsed || !Array.isArray(parsed.players) || !Array.isArray(parsed.games)) {
+                showToast('Ungültiges Chronik-JSON-Format.', 'warn');
+                return;
+              }
+              parsed.code = String(parsed.code || generateCode()).toUpperCase();
+              parsed.title = parsed.title || 'Importierte Chronik';
+              parsed.currentEra = Number(parsed.currentEra || 1);
+              parsed.eraNames = parsed.eraNames || { '1': 'Ära I' };
+              parsed.eraStartingFoundations = parsed.eraStartingFoundations || {};
+              parsed.eraStartingSuits = parsed.eraStartingSuits || {};
+
+              state.eraFilter = 'CURRENT';
+              state.selectedChartStepIndex = null;
+              state.view = 'chronicle';
+              persistChronicle(parsed, false);
+              showToast(`Chronik „${parsed.title}“ importiert.`, 'success');
+            } catch (_) {
+              showToast('Fehler beim Einlesen der JSON-Datei.', 'warn');
+            }
+          };
+          reader.readAsText(file);
+        }
+      });
+
+      document.addEventListener('submit', function (event) {
+        const form = event.target;
+
+        if (form.id === 'form-game-entry') {
+          event.preventDefault();
+          saveGameFromForm();
+          return;
+        }
+
+        if (form.id === 'form-create-chronicle') {
+          event.preventDefault();
+          const title = document.getElementById('input-new-chronicle-title').value.trim();
+          const eraName = document.getElementById('input-new-chronicle-era').value.trim() || 'Ära I';
+          const rows = Array.from(document.querySelectorAll('#new-chronicle-players-container > div'));
+          const players = rows.map((row, idx) => ({
+            id: 'p_' + (idx + 1) + '_' + Date.now().toString(36).slice(-3),
+            name: row.querySelector('.new-chron-player-name').value.trim() || `Spieler ${idx + 1}`,
+            color: row.querySelector('.new-chron-player-color').value || 'crimson'
+          }));
+
+          if (!players.length) {
+            showToast('Bitte mindestens einen Spieler anlegen.', 'warn');
+            return;
+          }
+
+          const code = generateCode();
+          const freshChronicle = {
+            code,
+            title,
+            description: `Chronik für ${title} — gepflegt von ${players.map(p => p.name).join(', ')}.`,
+            currentEra: 1,
+            eraNames: { '1': eraName },
+            eraPlayers: { '1': players.map(p => p.id) },
+            eraStartingFoundations: { '1': createDefaultFoundationsMap('blue') },
+            eraStartingSuits: { '1': createDefaultSuitMap(0) },
+            players,
+            games: []
+          };
+
+          state.eraFilter = 'CURRENT';
+          state.selectedChartStepIndex = null;
+          state.view = 'chronicle';
+          hideModal('modal-share');
+          persistChronicle(freshChronicle, true);
+          return;
+        }
+
+        if (form.id === 'form-era-setup') {
+          event.preventDefault();
+          if (!state.chronicle) return;
+          const targetEra = document.getElementById('setup-target-era').value || String(state.chronicle.currentEra || 1);
+
+          const suitMap = {};
+          document.querySelectorAll('[data-setup-suit]').forEach(inp => {
+            suitMap[inp.dataset.setupSuit] = Number(inp.value || 0);
+          });
+
+          const foundMap = {};
+          SIX_FOUNDATIONS.forEach(f => {
+            foundMap[f.id] = normalizeSide(state.setupDraft.foundationsState[f.id] || 'blue');
+          });
+
+          state.chronicle.eraStartingSuits = state.chronicle.eraStartingSuits || {};
+          state.chronicle.eraStartingSuits[targetEra] = suitMap;
+
+          state.chronicle.eraStartingFoundations = state.chronicle.eraStartingFoundations || {};
+          state.chronicle.eraStartingFoundations[targetEra] = foundMap;
+
+          state.selectedChartStepIndex = null;
+          hideModal('modal-setup');
+          persistChronicle(state.chronicle, true);
+          return;
+        }
+
+        if (form.id === 'form-new-era') {
+          event.preventDefault();
+          if (!state.chronicle) return;
+          if (!state.newEraDraft.participantIds.length) {
+            showToast('Bitte mindestens einen Spieler für die neue Ära festlegen.', 'warn');
+            return;
+          }
+          const nextNum = Number(state.chronicle.currentEra || 1) + 1;
+          const eraName = document.getElementById('input-next-era-name').value.trim() || `Ära ${toRoman(nextNum)}`;
+
+          const currentSnapshot = computeEraData(state.chronicle, 'CURRENT');
+          const nextStartFoundations = {};
+          SIX_FOUNDATIONS.forEach(f => {
+            nextStartFoundations[f.id] = normalizeSide(currentSnapshot.foundationsInfo[f.id]?.side || 'blue');
+          });
+          const nextStartSuits = {};
+          WORLD_SUITS.forEach(s => {
+            nextStartSuits[s.id] = Number(currentSnapshot.currentSuits[s.id] || 0);
+          });
+
+          state.chronicle.currentEra = nextNum;
+          state.chronicle.eraNames = state.chronicle.eraNames || {};
+          state.chronicle.eraNames[String(nextNum)] = eraName;
+          state.chronicle.eraPlayers = state.chronicle.eraPlayers || {};
+          state.chronicle.eraPlayers[String(nextNum)] = [...state.newEraDraft.participantIds];
+          state.chronicle.eraStartingFoundations = state.chronicle.eraStartingFoundations || {};
+          state.chronicle.eraStartingFoundations[String(nextNum)] = nextStartFoundations;
+          state.chronicle.eraStartingSuits = state.chronicle.eraStartingSuits || {};
+          state.chronicle.eraStartingSuits[String(nextNum)] = nextStartSuits;
+
+          state.eraFilter = 'CURRENT';
+          state.selectedChartStepIndex = null;
+          hideModal('modal-new-era');
+          persistChronicle(state.chronicle, true);
+        }
+      });
+
+      // =====================================================================
+      // 9. INITIALISIERUNG
+      // =====================================================================
+      function init() {
+        const demo = createDemoChronicle();
+        if (!loadChronicleFromStorage(demo.code)) {
+          safeSetItem(STORAGE_PREFIX + 'doc_' + demo.code, JSON.stringify(demo));
+        }
+
+        const hashMatch = (window.location.hash || '').match(/chronicle=([A-Za-z0-9]{3,12})/i);
+        if (hashMatch && hashMatch[1]) {
+          const code = hashMatch[1].toUpperCase();
+          const doc = loadChronicleFromStorage(code);
+          if (doc) {
+            state.activeCode = doc.code;
+            state.chronicle = doc;
+            state.view = 'chronicle';
+          }
+        }
+
+        renderAll();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
